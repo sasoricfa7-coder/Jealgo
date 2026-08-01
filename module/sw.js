@@ -1,10 +1,13 @@
-// sw.js
-const CACHE = 'jealgo-v2';
+const CACHE = 'jealgo-v3';
 const FILES = [
   '/Jealgo/',
   '/Jealgo/index.html',
   '/Jealgo/manifest.json',
-  '/Jealgo/profil.png'
+  '/Jealgo/profil.png',
+  '/Jealgo/modules/algo.js',
+  '/Jealgo/modules/python.js',
+  '/Jealgo/modules/c.js',
+  '/Jealgo/modules/texte.js',
 ];
 
 self.addEventListener('install', e => {
