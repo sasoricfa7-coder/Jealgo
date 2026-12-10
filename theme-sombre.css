@@ -1,0 +1,56 @@
+/* ════════════════════════════════════════════════
+   THEME SOMBRE JeAlgo — palette des blocs de code
+   Actif seulement quand <html data-theme="sombre">
+   ════════════════════════════════════════════════ */
+
+:root[data-theme="sombre"] { color-scheme: dark; }
+
+:root[data-theme="sombre"],
+:root[data-theme="sombre"] body { background: #1f1e1d; }
+
+/* ── Zone d'édition ── */
+:root[data-theme="sombre"] #editeur-wrap { background: #1f1e1d; }
+:root[data-theme="sombre"] #editeur { caret-color: #ffffff; }
+:root[data-theme="sombre"] #editeur::selection {
+  background: rgba(120, 150, 220, .40);
+  color: transparent;
+}
+:root[data-theme="sombre"] #numeros {
+  background: #262624;
+  color: #7d7d7a;
+}
+
+/* ── Couleurs du code (tout en graisse et style normaux) ── */
+:root[data-theme="sombre"] .c-default { color: #e6e4df; }
+:root[data-theme="sombre"] .c-comment { color: #8b8b87; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-string  { color: #a5d6ff; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-kw1     { color: #ff7b7b; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-kw2     { color: #ff7b7b; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-builtin { color: #d2a8ff; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-func    { color: #d2a8ff; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-type    { color: #ffb86c; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-bool    { color: #79c0ff; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-op      { color: #e6e4df; font-style: normal; font-weight: normal; }
+:root[data-theme="sombre"] .c-number  { color: #3fd8c8; font-style: normal; font-weight: normal; }
+
+/* ── Ligne en erreur ── */
+:root[data-theme="sombre"] .ligne-err {
+  background: rgba(255, 90, 90, .18);
+  text-decoration-color: #ff6b6b;
+}
+:root[data-theme="sombre"] .num-err { background: #d33; color: #fff; }
+
+/* ── Barres et panneaux ── */
+:root[data-theme="sombre"] #statut {
+  background: #1a1918;
+  color: #9a9893;
+  border-top: 1px solid #2d2c2a;
+}
+:root[data-theme="sombre"] #sugg-scroll { background: #1b1a19; }
+:root[data-theme="sombre"] #panneau-resultat {
+  background: #161514;
+  border-top: 2px solid #3a3835;
+}
+
+/* ── Barres de défilement discrètes ── */
+:root[data-theme="sombre"] * { scrollbar-width: thin; scrollbar-color: #4a4845 transparent; }
