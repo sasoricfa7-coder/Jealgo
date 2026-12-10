@@ -111,4 +111,5 @@ const MODULE_ALGO = {
   ],
 };
 
+setTimeout(() => import('./evana.js').then(m => m.prechauffer()), 800);
 export default MODULE_ALGO;

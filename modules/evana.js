@@ -62,3 +62,5 @@ except SystemExit:
   t = t.replace(/^\s*=== prog\.algo ===\s*/, '');
   return t.trim() || '(aucune sortie)';
 }
+
+export const prechauffer = () => preparer().catch(() => {});
