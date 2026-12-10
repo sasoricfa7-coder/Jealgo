@@ -2,7 +2,7 @@ const CACHE = 'jealgo-v5';
 const CORE = ['./', 'index.html', 'manifest.json', 'profil.png',
   'modules/algo.js', 'modules/python.js', 'modules/c.js', 'modules/texte.js',
   'modules/evana.js', 'evana/evana.json'];
-const GROS = ['pyodide/pyodide.mjs', 'pyodide/pyodide.asm.js', 'pyodide/pyodide.asm.wasm',
+const GROS = ['pyodide/pyodide.mjs', 'pyodide/pyodide.asm.mjs', 'pyodide/pyodide.asm.wasm',
   'pyodide/python_stdlib.zip', 'pyodide/pyodide-lock.json'];
 
 self.addEventListener('install', e => {
