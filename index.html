@@ -852,15 +852,10 @@ window.redo = function() {
 };
 
 // ── EXÉCUTER ──
-window.executer = async function() {
-  if (!moduleActif || !moduleActif.compilateur) return;
-  try {
-    statut.textContent = '⏳ Exécution en cours...';
-    const resultat = await moduleActif.compilateur.executer(editeur.value);
-    afficherResultat(resultat);
-  } catch(e) {
-    afficherResultat('Erreur : ' + e.message);
-  }
+window.executer = async () => {
+  afficherResultat('⏳ Exécution… (le 1er lancement charge Python, ~10 Mo)');
+  const t = await moduleActif.compilateur.executer(editeur.value);
+  afficherResultat(t);
 };
 
 function afficherResultat(texte) {

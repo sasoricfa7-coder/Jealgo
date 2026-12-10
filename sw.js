@@ -1,51 +1,35 @@
-// sw.js
-const CACHE = 'jealgo-v4'; // ← changer ce numéro à chaque mise à jour
+const CACHE = 'jealgo-v5';
+const CORE = ['./', 'index.html', 'manifest.json', 'profil.png',
+  'modules/algo.js', 'modules/python.js', 'modules/c.js', 'modules/texte.js',
+  'modules/evana.js', 'evana/evana.json'];
+const GROS = ['pyodide/pyodide.mjs', 'pyodide/pyodide.asm.js', 'pyodide/pyodide.asm.wasm',
+  'pyodide/python_stdlib.zip', 'pyodide/pyodide-lock.json'];
 
 self.addEventListener('install', e => {
-  // Mettre en cache tous les fichiers dès l'installation
-  e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll([
-      '/Jealgo/',
-      '/Jealgo/index.html',
-      '/Jealgo/manifest.json',
-      '/Jealgo/profil.png',
-      '/Jealgo/modules/algo.js',
-      '/Jealgo/modules/python.js',
-      '/Jealgo/modules/c.js',
-      '/Jealgo/modules/texte.js',
-    ]))
-  );
-  self.skipWaiting();
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    for (const f of [...CORE, ...GROS]) { await c.add(f).catch(() => {}); }
+    self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  // Supprimer TOUS les anciens caches automatiquement
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(k => k !== CACHE).map(k => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    // Réseau d'abord — mise à jour automatique
-    fetch(e.request)
-      .then(res => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone));
-        }
-        return res;
-      })
-      // Hors ligne — cache en fallback
-      .catch(() => caches.match(e.request))
-  );
-});
-
-self.addEventListener('message', e => {
-  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (r.url.includes('/pyodide/')) {
+    e.respondWith(caches.match(r).then(h => h || fetch(r).then(n => {
+      const cp = n.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return n;
+    })));
+    return;
+  }
+  e.respondWith(fetch(r).then(n => {
+    const cp = n.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return n;
+  }).catch(() => caches.match(r)));
 });
