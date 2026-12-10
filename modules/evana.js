@@ -1,27 +1,38 @@
 const BASE = new URL('../', import.meta.url).href;
 let py = null, chargement = null;
+const ANSI = /\x1b\[[0-9;]*m/g;
 
 async function preparer() {
   if (py) return py;
   if (!chargement) chargement = (async () => {
+    const t0 = performance.now();
+    const dt = () => ((performance.now() - t0) / 1000).toFixed(1) + 's';
+    console.log('[EVANA] import pyodide.mjs…');
     const { loadPyodide } = await import(BASE + 'pyodide/pyodide.mjs');
+    console.log('[EVANA] loadPyodide…', dt());
     const p = await loadPyodide({ indexURL: BASE + 'pyodide/' });
+    console.log('[EVANA] Python prêt', dt());
     const pack = await (await fetch(BASE + 'evana/evana.json')).json();
     for (const [chemin, contenu] of Object.entries(pack)) {
       const dossier = ('/evana/' + chemin.split('/').slice(0, -1).join('/')).replace(/\/$/, '');
       p.FS.mkdirTree(dossier);
       p.FS.writeFile('/evana/' + chemin, contenu);
     }
+    console.log('[EVANA] fichiers copiés', dt());
     py = p;
     return p;
-  })();
+  })().catch(e => { chargement = null; throw e; });
   return chargement;
 }
 
-const ANSI = /\x1b\[[0-9;]*m/g;
-
 export async function executer(code) {
-  const p = await preparer();
+  let p;
+  try {
+    p = await preparer();
+  } catch (e) {
+    console.error('[EVANA] échec du chargement', e);
+    return '❌ Impossible de charger Python :\n' + (e && e.message ? e.message : String(e));
+  }
   const sortie = [];
   p.setStdout({ batched: s => sortie.push(s) });
   p.setStderr({ batched: s => sortie.push(s) });
