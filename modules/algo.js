@@ -97,7 +97,7 @@ const MODULE_ALGO = {
   paires: { '(':')', '"':'"', "'":"'" },
 
   // Commentaires % ... % sur plusieurs lignes.
-  // Les chaînes et caractères sont absorbés d'abord (groupe non capturant)
+  // Les chaînes et caractères sont absorbés d'abord (hors groupe 1)
   // pour qu'un % dans "25%" ne soit pas pris pour un début de commentaire.
   regles_bloc: [
     { re: /"(?:[^"\\\n]|\\.)*"|'[^'\n]{1,2}'|(%[^%]*(?:%|$))/.source, cls: 'c-comment' },
@@ -113,7 +113,7 @@ const MODULE_ALGO = {
     { re: mots(['algorithmes','algorithme','debut','fin']),     cls:'c-kw1', flags:'giu' },
     { re: mots(['variables','variable','constantes','constante','fonctions','fonction','procedures','procedure','tableaux','tableau']), cls:'c-type', flags:'giu' },
     { re: mots(['si','sinon','alors','cas','vaut','pour','pas','faire','tant que','repeter']), cls:'c-kw2', flags:'giu' },
-    { re: mots(['ecrire','lire','entiers','entier','reels','reel','booleens','booleen','bools','bool',
+    { re: mots(['ecrire','lire','entiers','entier','reels','reel','booleens','booleen',
                 'chaines de caracteres','chaine de caracteres','chaines des caracteres','chaine des caracteres',
                 'chaines','chaine','caracteres','caractere']), cls:'c-builtin', flags:'giu' },
     { re: mots(['retourner','retourne']),            cls:'c-func', flags:'giu' },
