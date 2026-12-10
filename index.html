@@ -7,6 +7,63 @@
 <title>JeAlgo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="profil.png">
+
+<script>
+// ── BOUTON INSTALLER (PWA) ──
+(function () {
+  let evt = null;
+  let bt = null;
+  const installee = () =>
+    matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  function etat(actif, texte) {
+    if (!bt) return;
+    bt.textContent = texte;
+    bt.style.opacity = actif ? '1' : '.45';
+  }
+
+  // Les événements sont écoutés tout de suite : le navigateur peut les envoyer très tôt
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    evt = e;
+    etat(true, '⬇ Installer');
+  });
+  window.addEventListener('appinstalled', () => {
+    evt = null;
+    etat(false, '✓ Installée');
+  });
+
+  // Le bouton est créé une fois la barre d'outils présente
+  document.addEventListener('DOMContentLoaded', () => {
+    const toolbar = document.getElementById('toolbar');
+    if (!toolbar) return;
+    bt = document.createElement('button');
+    bt.className = 'btn';
+    bt.id = 'btnInstaller';
+    toolbar.appendChild(bt);
+
+    if (installee()) etat(false, '✓ Installée');
+    else etat(!!evt, '⬇ Installer');
+
+    bt.addEventListener('click', async () => {
+      if (installee()) return;
+      if (evt) {
+        evt.prompt();
+        await evt.userChoice;
+        evt = null;
+        return;
+      }
+      alert(
+        "Installer JeAlgo :\n\n" +
+        "• Android (Chrome, Brave) : menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil »\n" +
+        "• iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil »\n\n" +
+        "Si tu vois « Ouvrir JeAlgo » dans le menu, elle est déjà installée."
+      );
+    });
+  });
+})();
+</script>
+
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root { --zoom: 1; --lang-couleur: #666; }
@@ -256,6 +313,10 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .c-number  { color: #0077cc; }
 .c-default { color: #222222; }
 
+/* Ligne en erreur */
+.ligne-err { background: rgba(220,0,0,.14); text-decoration: underline wavy #d00; text-underline-offset: 3px; }
+.num-err   { color: #fff; background: #d00; font-weight: bold; border-radius: 3px; padding: 0 3px; }
+
 #panneau-sym {
   width: 0;
   overflow: hidden;
@@ -415,58 +476,6 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .popup-btn-annuler { background: #555; }
 </style>
 </head>
-
-<script>
-(function () {
-  const modele = document.querySelector('button');
-  if (!modele) return;
-  const bt = document.createElement('button');
-  bt.className = modele.className;
-  bt.id = 'btnInstaller';
-  modele.parentElement.appendChild(bt);
-
-  let evt = null;
-  const installee = () =>
-    matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-
-  // actif = vrai bouton d'installation ; sinon grisé (déjà installée, ou navigateur sans installation directe)
-  function etat(actif, texte) {
-    bt.textContent = texte;
-    bt.style.opacity = actif ? '1' : '.45';
-  }
-
-  if (installee()) etat(false, '✓ Installée');
-  else etat(false, '⬇ Installer');
-
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    evt = e;
-    etat(true, '⬇ Installer');
-  });
-
-  window.addEventListener('appinstalled', () => {
-    evt = null;
-    etat(false, '✓ Installée');
-  });
-
-  bt.addEventListener('click', async () => {
-    if (installee()) return;
-    if (evt) {
-      evt.prompt();
-      await evt.userChoice;
-      evt = null;
-      return;
-    }
-    alert(
-      "Installer JeAlgo :\n\n" +
-      "• Android (Chrome, Brave) : menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil »\n" +
-      "• iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil »\n\n" +
-      "Si tu vois « Ouvrir JeAlgo » dans le menu, elle est déjà installée."
-    );
-  });
-})();
-</script>
-
 <body>
 
 <input type="file" id="import-input" accept="*">
@@ -559,7 +568,9 @@ if ('serviceWorker' in navigator) {
       });
     });
   });
+  const avaitControleur = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!avaitControleur) return;   // 1re visite : pas de rechargement
     sauvegarderBrouillon();
     window.location.reload();
   });
@@ -631,6 +642,7 @@ let panneauFichOuvert = false;
 let panneauSymOuvert  = false;
 let suggActifs        = [];
 let renommerAncien    = null;
+let ligneErreur       = null;
 
 const editeur     = document.getElementById('editeur');
 const coloreur    = document.getElementById('coloreur');
@@ -683,23 +695,61 @@ function escHtml(t) {
   return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
+// Plages multi-lignes (commentaires de bloc) calculées sur le texte entier.
+// Une plage ne compte que si le groupe 1 a capturé (le reste sert à éviter
+// les faux départs dans les chaînes et les caractères).
+function plagesBloc(txt) {
+  const plages = [];
+  for (const r of (moduleActif.regles_bloc || [])) {
+    const re = new RegExp(r.re, r.flags || 'g');
+    let m;
+    while ((m = re.exec(txt)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      if (m[1] === undefined) continue;
+      plages.push({ d: m.index, f: m.index + m[0].length, cls: r.cls });
+    }
+  }
+  return plages.sort((a, b) => a.d - b.d);
+}
+
 function colorier(txt) {
+  const lignes  = txt.split('\n');
+  const marquer = (i, html) =>
+    (ligneErreur === i + 1) ? `<span class="ligne-err">${html}</span>` : html;
+
   if (!moduleActif || !moduleActif.regles_couleur.length) {
-    return txt.split('\n').map(l =>
-      `<span class="c-default">${escHtml(l)}</span>`
+    return lignes.map((l, i) =>
+      marquer(i, `<span class="c-default">${escHtml(l)}</span>`)
     ).join('\n');
   }
   const regles = moduleActif.regles_couleur.map(r => ({
     re: compilRegle(r), cls: r.cls
   }));
-  return txt.split('\n').map(ligne => {
-    let segs = [{ t: ligne, ok: false }];
+  const plages = plagesBloc(txt);
+  let offset = 0;
+
+  return lignes.map((ligne, i) => {
+    const d0 = offset, f0 = offset + ligne.length;
+    offset = f0 + 1;
+
+    // départ : parties de la ligne déjà prises par un commentaire de bloc
+    let segs = [], cur = 0;
+    for (const p of plages) {
+      if (p.f <= d0 || p.d >= f0) continue;
+      const a = Math.max(p.d, d0) - d0, b = Math.min(p.f, f0) - d0;
+      if (a > cur) segs.push({ t: ligne.slice(cur, a), ok: false });
+      segs.push({ t: ligne.slice(a, b), ok: true, cls: p.cls });
+      cur = b;
+    }
+    if (cur < ligne.length || !segs.length) segs.push({ t: ligne.slice(cur), ok: false });
+
     for (const { re, cls } of regles) {
       const next = [];
       for (const s of segs) {
         if (s.ok) { next.push(s); continue; }
         let last = 0; re.lastIndex = 0; let m;
         while ((m = re.exec(s.t)) !== null) {
+          if (m[0].length === 0) { re.lastIndex++; continue; }
           if (m.index > last) next.push({ t: s.t.slice(last, m.index), ok: false });
           next.push({ t: m[0], ok: true, cls });
           last = re.lastIndex;
@@ -708,10 +758,10 @@ function colorier(txt) {
       }
       segs = next;
     }
-    return segs.map(s =>
+    return marquer(i, segs.map(s =>
       s.ok ? `<span class="${s.cls}">${escHtml(s.t)}</span>`
            : `<span class="c-default">${escHtml(s.t)}</span>`
-    ).join('');
+    ).join(''));
   }).join('\n');
 }
 
@@ -862,6 +912,7 @@ function sauverHist() {
 }
 
 function majTout() {
+  ligneErreur = null;           // toute modification efface le marquage rouge
   majNumeros();
   majStatut();
   majColoreur();
@@ -871,7 +922,9 @@ function majTout() {
 
 function majNumeros() {
   const n = (editeur.value.match(/\n/g)||[]).length + 1;
-  numeros.textContent = Array.from({length:n},(_,i)=>i+1).join('\n');
+  numeros.innerHTML = Array.from({length:n}, (_, i) =>
+    (i + 1) === ligneErreur ? `<span class="num-err">${i + 1}</span>` : (i + 1)
+  ).join('\n');
   numeros.scrollTop = editeur.scrollTop;
 }
 
@@ -905,9 +958,24 @@ window.redo = function() {
 
 // ── EXÉCUTER ──
 window.executer = async () => {
-  afficherResultat('⏳ Exécution… (le 1er lancement charge Python, ~10 Mo)');
-  const t = await moduleActif.compilateur.executer(editeur.value);
+  ligneErreur = null;
+  majColoreur(); majNumeros();
+  afficherResultat('⏳ Exécution…');
+  let t;
+  try {
+    t = await moduleActif.compilateur.executer(editeur.value);
+  } catch (e) {
+    t = '❌ ' + (e && e.message ? e.message : e);
+  }
   afficherResultat(t);
+
+  const n = moduleActif.ligneErreur ? moduleActif.ligneErreur(t) : null;
+  if (n) {
+    const total = editeur.value.split('\n').length;
+    ligneErreur = Math.min(Math.max(n, 1), total);   // erreur « fin de fichier » : dernière ligne
+    majColoreur(); majNumeros();
+    editeur.scrollTop = Math.max(0, (ligneErreur - 3) * 14 * zoomLevel * 1.6);
+  }
 };
 
 function afficherResultat(texte) {
@@ -922,7 +990,7 @@ window.fermerResultat = function() {
   document.getElementById('panneau-resultat').classList.remove('visible');
 };
 
-// ── SUGGESTIONS ──
+// ── SUGGESTIONS (insensibles à la casse et aux accents) ──
 function majSuggestions() {
   if (!moduleActif) return;
   const pos     = editeur.selectionStart;
@@ -935,7 +1003,8 @@ function majSuggestions() {
   suggActifs = [];
   if (prefixe.length < 2) return;
 
-  const pl       = prefixe.toLowerCase();
+  const plier = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pl       = plier(prefixe);
   const templates = moduleActif.templates || {};
   const mots_cles = moduleActif.mots_cles || [];
 
@@ -956,18 +1025,17 @@ function majSuggestions() {
   }
 
   const cles = mots_cles.filter(mk =>
-    mk.toLowerCase().startsWith(pl) && mk.toLowerCase() !== pl
+    plier(mk).startsWith(pl) && plier(mk) !== pl
   );
-  const vus = new Set(cles.map(mk => mk.toLowerCase()));
+  const vus = new Set(cles.map(plier));
   const fichiermots = [];
   const re2 = /[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*/g;
   let mm;
   while ((mm = re2.exec(editeur.value)) !== null) {
     const mot = mm[0];
-    if (mot.toLowerCase().startsWith(pl) &&
-        mot.toLowerCase() !== pl &&
-        !vus.has(mot.toLowerCase())) {
-      vus.add(mot.toLowerCase());
+    const mp  = plier(mot);
+    if (mp.startsWith(pl) && mp !== pl && !vus.has(mp)) {
+      vus.add(mp);
       fichiermots.push(mot);
     }
   }

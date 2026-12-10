@@ -32,14 +32,22 @@ const MODULE_ALGO = {
     executer: code => import('./evana.js').then(m => m.executer(code)),
   },
 
+  // Numéro de ligne lu dans les messages d'erreur d'EVANA
+  ligneErreur: s => {
+    const m = s.match(/[ÀA] la ligne (\d+)/i) || s.match(/At line (\d+)/i);
+    if (m) return parseInt(m[1], 10);
+    if (/[ÀA] la première ligne/i.test(s)) return 1;
+    return null;
+  },
+
   mots_cles: [
-    'Algorithme','Debut','Début','Fin','Variables','Constantes',
+    'Algorithme','Debut','Fin','Variables','Constantes',
     'Si','Alors','Sinon','Fin si','Cas','Vaut','Fin cas',
     'Pour','pas','Faire','Fin pour','Tant que','Fin tant que',
-    'Repeter','Répéter',"Jusqu'a",'Tableau',
-    'Ecrire','Écrire','Lire','Retourne',
+    'Repeter',"Jusqu'a",'Tableau',
+    'Ecrire','Lire','Retourne',
     'Fonction','Procedure',
-    'entier','reel','réel','booleen','booléen','chaine','caractere','caractère',
+    'entier','reel','booleen','chaine','caractere',
     'vrai','faux','mod','div','et','ou','non'
   ],
 
@@ -88,9 +96,14 @@ const MODULE_ALGO = {
 
   paires: { '(':')', '"':'"', "'":"'" },
 
+  // Commentaires % ... % sur plusieurs lignes.
+  // Les chaînes et caractères sont absorbés d'abord (groupe non capturant)
+  // pour qu'un % dans "25%" ne soit pas pris pour un début de commentaire.
+  regles_bloc: [
+    { re: /"(?:[^"\\\n]|\\.)*"|'[^'\n]{1,2}'|(%[^%]*(?:%|$))/.source, cls: 'c-comment' },
+  ],
+
   regles_couleur: [
-    // commentaire : % ... %  (jamais fermé = jusqu'à la fin)
-    { re: '(%[^%]*(?:%|$))',                         cls:'c-comment' },
     { re: '("(?:[^"\\\\\\n]|\\\\.)*"?)',             cls:'c-string'  },
     // Jusqu'a avant la règle caractère, pour ne pas confondre ' avec un caractère
     { re: mots(["jusqu'a", 'jusqua']),               cls:'c-kw2', flags:'giu' },
@@ -111,5 +124,4 @@ const MODULE_ALGO = {
   ],
 };
 
-setTimeout(() => import('./evana.js').then(m => m.prechauffer()), 800);
 export default MODULE_ALGO;
