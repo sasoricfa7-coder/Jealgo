@@ -415,6 +415,58 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .popup-btn-annuler { background: #555; }
 </style>
 </head>
+
+<script>
+(function () {
+  const modele = document.querySelector('button');
+  if (!modele) return;
+  const bt = document.createElement('button');
+  bt.className = modele.className;
+  bt.id = 'btnInstaller';
+  modele.parentElement.appendChild(bt);
+
+  let evt = null;
+  const installee = () =>
+    matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  // actif = vrai bouton d'installation ; sinon grisé (déjà installée, ou navigateur sans installation directe)
+  function etat(actif, texte) {
+    bt.textContent = texte;
+    bt.style.opacity = actif ? '1' : '.45';
+  }
+
+  if (installee()) etat(false, '✓ Installée');
+  else etat(false, '⬇ Installer');
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    evt = e;
+    etat(true, '⬇ Installer');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    evt = null;
+    etat(false, '✓ Installée');
+  });
+
+  bt.addEventListener('click', async () => {
+    if (installee()) return;
+    if (evt) {
+      evt.prompt();
+      await evt.userChoice;
+      evt = null;
+      return;
+    }
+    alert(
+      "Installer JeAlgo :\n\n" +
+      "• Android (Chrome, Brave) : menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil »\n" +
+      "• iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil »\n\n" +
+      "Si tu vois « Ouvrir JeAlgo » dans le menu, elle est déjà installée."
+    );
+  });
+})();
+</script>
+
 <body>
 
 <input type="file" id="import-input" accept="*">
