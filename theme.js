@@ -15,16 +15,16 @@
     );
     const b = document.getElementById('btn-theme');
     if (b) {
-      b.textContent = t === 'sombre' ? '☀' : '🌙';
+      b.textContent = t === 'sombre' ? '☀ Thème clair' : '🌙 Thème sombre';
       b.title = t === 'sombre' ? 'Passer en thème clair' : 'Passer en thème sombre';
     }
   }
 
-  appliquer(theme);   // dès le chargement
+  appliquer(theme);   // dès le chargement : pas d'éclair blanc
 
   document.addEventListener('DOMContentLoaded', () => {
-    const toolbar = document.getElementById('toolbar');
-    if (!toolbar) return;
+    const cible = document.getElementById('menu-plus') || document.getElementById('toolbar');
+    if (!cible) return;
     const b = document.createElement('button');
     b.className = 'btn';
     b.id = 'btn-theme';
@@ -33,7 +33,7 @@
       ecrire(t);
       appliquer(t);
     });
-    toolbar.appendChild(b);
+    cible.appendChild(b);
     appliquer(theme);
   });
 })();

@@ -27,9 +27,10 @@ const MODULE_ALGO = {
   couleur:    '#2d7a45',
   icone:      '⚙',
 
-  // Branché sur EVANA (Python via Pyodide, chargé seulement au 1er ▶)
+  // Branché sur EVANA (Python via Pyodide), préchauffé dès l'ouverture
   compilateur: {
-    executer: code => import('./evana.js').then(m => m.executer(code)),
+    executer:    code => import('./evana.js').then(m => m.executer(code)),
+    prechauffer: ()   => import('./evana.js').then(m => m.prechauffer()),
   },
 
   // Numéro de ligne lu dans les messages d'erreur d'EVANA

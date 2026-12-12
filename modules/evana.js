@@ -25,6 +25,9 @@ async function preparer() {
   return chargement;
 }
 
+// Appelé en arrière-plan à l'ouverture du site : charge Python avant le 1er ▶
+export const prechauffer = () => preparer().catch(() => {});
+
 export async function executer(code) {
   let p;
   try {
@@ -62,5 +65,3 @@ except SystemExit:
   t = t.replace(/^\s*=== prog\.algo ===\s*/, '');
   return t.trim() || '(aucune sortie)';
 }
-
-export const prechauffer = () => preparer().catch(() => {});

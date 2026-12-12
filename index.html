@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="profil.png">
 
 <script>
-// ── BOUTON INSTALLER (PWA) ──
+// ── BOUTON INSTALLER (PWA) — rangé dans le menu ⋯ ──
 (function () {
   let evt = null;
   let bt = null;
@@ -33,14 +33,13 @@
     etat(false, '✓ Installée');
   });
 
-  // Le bouton est créé une fois la barre d'outils présente
   document.addEventListener('DOMContentLoaded', () => {
-    const toolbar = document.getElementById('toolbar');
-    if (!toolbar) return;
+    const cible = document.getElementById('menu-plus') || document.getElementById('toolbar');
+    if (!cible) return;
     bt = document.createElement('button');
     bt.className = 'btn';
     bt.id = 'btnInstaller';
-    toolbar.appendChild(bt);
+    cible.appendChild(bt);
 
     if (installee()) etat(false, '✓ Installée');
     else etat(!!evt, '⬇ Installer');
@@ -70,17 +69,24 @@
 html, body { height: 100%; overflow: hidden; background: #1a1a1c; }
 body { display: flex; flex-direction: column; height: 100vh; }
 
+/* ── Barre d'outils : une seule ligne qui défile ── */
 #toolbar {
   display: flex;
   align-items: center;
   background: #222224;
-  padding: 5px 8px;
-  gap: 5px;
+  padding: 4px 6px;
+  gap: 4px;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+#toolbar::-webkit-scrollbar { display: none; }
+
 .btn {
-  padding: 7px 13px;
+  padding: 6px 10px;
   border: none;
   border-radius: 6px;
   background: #46464a;
@@ -92,16 +98,17 @@ body { display: flex; flex-direction: column; height: 100vh; }
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: filter 0.1s, transform 0.1s;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .btn:active { filter: brightness(1.5); transform: scale(0.95); }
-.btn-import { background: #1a5a8a; }
-.btn-export { background: #6a3a8a; }
 .btn-tab    { background: #3a3a6a; }
 .btn-exec   { background: #cc4400; display: none; }
 .btn-actif  { background: var(--lang-couleur) !important; }
+.btn-verrou.verrouille { background: #8a3a1a; }
 
 #lang-badge {
-  padding: 5px 10px;
+  padding: 5px 9px;
   border-radius: 5px;
   background: var(--lang-couleur);
   color: white;
@@ -109,8 +116,30 @@ body { display: flex; flex-direction: column; height: 100vh; }
   font-weight: bold;
   letter-spacing: 1px;
   flex-shrink: 0;
+  white-space: nowrap;
   transition: background 0.3s;
 }
+
+/* ── Menu ⋯ ── */
+#menu-plus {
+  display: none;
+  position: fixed;
+  top: 44px;
+  right: 6px;
+  z-index: 150;
+  background: #252528;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 6px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5);
+}
+#menu-plus.ouvert { display: flex; }
+#menu-plus .btn { width: 100%; text-align: left; padding: 9px 12px; }
+.btn-import { background: #1a5a8a; }
+.btn-export { background: #6a3a8a; }
 
 #sugg-scroll {
   background: #202022;
@@ -200,6 +229,7 @@ body { display: flex; flex-direction: column; height: 100vh; }
   border-left: 3px solid var(--lang-couleur);
 }
 .fich-icone { font-size: 12px; flex-shrink: 0; }
+.fich-verrou { font-size: 11px; flex-shrink: 0; }
 .fich-nom {
   flex: 1;
   color: #ccc;
@@ -484,16 +514,21 @@ body { display: flex; flex-direction: column; height: 100vh; }
 
 <div id="toolbar">
   <button class="btn" id="btn-fich" onclick="toggleFichiers()">≡ Fich</button>
-  <button class="btn btn-import" onclick="importerFichier()">Importer</button>
-  <button class="btn btn-export" onclick="exporterFichier()">Exporter</button>
   <button class="btn" onclick="undo()" title="Annuler">&#8592;</button>
   <button class="btn" onclick="redo()" title="Rétablir">&#8594;</button>
   <button class="btn btn-tab" onclick="inserer('\t',false)">TAB</button>
   <button class="btn" onclick="zoom(1)">A+</button>
   <button class="btn" onclick="zoom(-1)">A-</button>
   <button class="btn" id="btn-sym" onclick="toggleSymboles()">Sym ≡</button>
+  <button class="btn btn-verrou" id="btn-verrou" onclick="toggleVerrou()" title="Modifiable — clic pour verrouiller">🔓</button>
   <span id="lang-badge">TEXTE</span>
   <button class="btn btn-exec" id="btn-exec" onclick="executer()">▶ Exécuter</button>
+  <button class="btn" id="btn-plus" onclick="toggleMenu(event)" title="Plus d'options">⋯</button>
+</div>
+
+<div id="menu-plus">
+  <button class="btn btn-import" onclick="importerFichier()">📂 Importer</button>
+  <button class="btn btn-export" onclick="exporterFichier()">💾 Exporter</button>
 </div>
 
 <div id="sugg-scroll"><div id="sugg-inner"></div></div>
@@ -625,6 +660,18 @@ function appliquerModule() {
   btnExec.style.display = moduleActif.compilateur ? 'inline-block' : 'none';
   construireSymboles();
   majColoreur();
+  prechauffer();
+}
+
+// Charge le moteur (ex. Python) en arrière-plan dès que le langage est actif,
+// pour que le 1er ▶ soit immédiat.
+function prechauffer() {
+  const c = moduleActif && moduleActif.compilateur;
+  if (!c || typeof c.prechauffer !== 'function' || c._chauffe) return;
+  c._chauffe = true;
+  setTimeout(() => {
+    try { Promise.resolve(c.prechauffer()).catch(() => {}); } catch (_) {}
+  }, 600);
 }
 
 function getExtension(nom) {
@@ -659,6 +706,8 @@ const symInner    = document.getElementById('sym-inner');
 const importInput = document.getElementById('import-input');
 const btnFich     = document.getElementById('btn-fich');
 const btnSym      = document.getElementById('btn-sym');
+const btnVerrou   = document.getElementById('btn-verrou');
+const menuPlus    = document.getElementById('menu-plus');
 
 // ── BROUILLON ──
 const CLE_BROUILLON = 'jealgo_brouillon_texte';
@@ -687,6 +736,60 @@ async function restaurerBrouillon() {
 
 setInterval(sauvegarderBrouillon, 3000);
 window.addEventListener('beforeunload', sauvegarderBrouillon);
+
+// ── MENU ⋯ ──
+window.toggleMenu = function(e) {
+  if (e) e.stopPropagation();
+  const ouvert = menuPlus.classList.toggle('ouvert');
+  if (ouvert) {
+    menuPlus.style.top = (document.getElementById('toolbar').getBoundingClientRect().bottom + 4) + 'px';
+  }
+};
+window.fermerMenu = function() { menuPlus.classList.remove('ouvert'); };
+document.addEventListener('click', e => {
+  if (!menuPlus.contains(e.target) && e.target.id !== 'btn-plus') fermerMenu();
+});
+menuPlus.addEventListener('click', e => {
+  if (e.target.closest('button')) fermerMenu();
+});
+
+// ── VERROU (lecture seule, par fichier) ──
+const CLE_VERROUS = 'jealgo_verrous';
+
+function getVerrous() {
+  try { return JSON.parse(localStorage.getItem(CLE_VERROUS) || '[]'); }
+  catch (_) { return []; }
+}
+function setVerrous(l) {
+  localStorage.setItem(CLE_VERROUS, JSON.stringify(l));
+}
+function nomVerrou() { return cheminFichier || titreFichier; }
+function estVerrouille(nom) { return getVerrous().includes(nom || nomVerrou()); }
+
+function avertirVerrou() {
+  statut.textContent = '🔒 Fichier en lecture seule — clique sur le cadenas pour le déverrouiller';
+  setTimeout(majStatut, 2200);
+}
+
+function appliquerVerrou() {
+  const v = estVerrouille();
+  editeur.readOnly = v;
+  btnVerrou.textContent = v ? '🔒' : '🔓';
+  btnVerrou.title = v
+    ? 'Lecture seule — clic pour déverrouiller'
+    : 'Modifiable — clic pour verrouiller';
+  btnVerrou.classList.toggle('verrouille', v);
+}
+
+window.toggleVerrou = function() {
+  const nom = nomVerrou();
+  let l = getVerrous();
+  l = l.includes(nom) ? l.filter(n => n !== nom) : [...l, nom];
+  setVerrous(l);
+  appliquerVerrou();
+  majPanneauFichiers();
+  majStatut();
+};
 
 // ── COLORATION ──
 function compilRegle(r) {
@@ -835,6 +938,7 @@ document.addEventListener('touchend', () => { distInit = null; }, {passive:true}
 
 // ── INSERTION ──
 window.inserer = function(texte, estPaire) {
+  if (estVerrouille()) { avertirVerrou(); return; }
   const paires = moduleActif ? moduleActif.paires : {};
   const s   = editeur.selectionStart;
   const e2  = editeur.selectionEnd;
@@ -859,6 +963,13 @@ editeur.addEventListener('keydown', e => {
   if ((e.ctrlKey||e.metaKey) && e.key==='z') { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key==='y') { e.preventDefault(); redo(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key==='s') { e.preventDefault(); sauverFichierActuel(); return; }
+
+  if (estVerrouille()) {
+    // lecture seule : on laisse la navigation, on prévient si on tente d'écrire
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) avertirVerrou();
+    if (e.key === 'Tab') e.preventDefault();
+    return;
+  }
 
   if (e.key === 'Tab') {
     e.preventDefault();
@@ -915,6 +1026,7 @@ function sauverHist() {
 
 function majTout() {
   ligneErreur = null;           // toute modification efface le marquage rouge
+  appliquerVerrou();
   majNumeros();
   majStatut();
   majColoreur();
@@ -936,11 +1048,13 @@ function majStatut() {
   const ln    = (avant.match(/\n/g)||[]).length + 1;
   const col   = avant.length - (avant.lastIndexOf('\n') + 1) + 1;
   const lang  = moduleActif ? moduleActif.nom : 'Texte';
-  statut.textContent = `${titreFichier}  |  ${lang}  |  Ln: ${ln}, Col: ${col}`;
+  const cad   = estVerrouille() ? ' 🔒 lecture seule' : '';
+  statut.textContent = `${titreFichier}${cad}  |  ${lang}  |  Ln: ${ln}, Col: ${col}`;
 }
 
 // ── UNDO / REDO ──
 window.undo = function() {
+  if (estVerrouille()) { avertirVerrou(); return; }
   if (!historique.length) return;
   futur.push(editeur.value);
   ignoreChange = true;
@@ -950,6 +1064,7 @@ window.undo = function() {
 };
 
 window.redo = function() {
+  if (estVerrouille()) { avertirVerrou(); return; }
   if (!futur.length) return;
   historique.push(editeur.value);
   ignoreChange = true;
@@ -995,6 +1110,7 @@ window.fermerResultat = function() {
 // ── SUGGESTIONS (insensibles à la casse et aux accents) ──
 function majSuggestions() {
   if (!moduleActif) return;
+  if (estVerrouille()) return;
   const pos     = editeur.selectionStart;
   const avant   = editeur.value.slice(0, pos);
   const m       = avant.match(/[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*$/);
@@ -1066,6 +1182,7 @@ function majSuggestions() {
 
 // Relire le préfixe au moment du clic — correction bug remplacement
 function completer(mot) {
+  if (estVerrouille()) { avertirVerrou(); return; }
   const pos     = editeur.selectionStart;
   const avant   = editeur.value.slice(0, pos);
   const m       = avant.match(/[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*$/);
@@ -1083,6 +1200,7 @@ function completer(mot) {
 }
 
 function completerTemplate(texte, offset) {
+  if (estVerrouille()) { avertirVerrou(); return; }
   const pos     = editeur.selectionStart;
   const avant   = editeur.value.slice(0, pos);
   const m       = avant.match(/[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*$/);
@@ -1118,6 +1236,7 @@ function majPanneauFichiers() {
     fichListe.appendChild(vide);
     return;
   }
+  const verrous = getVerrous();
   liste.forEach(nom => {
     const ext  = getExtension(nom);
     const info = REGISTRE[ext] || REGISTRE['*'];
@@ -1142,6 +1261,13 @@ function majPanneauFichiers() {
 
     item.appendChild(icone);
     item.appendChild(nomEl);
+    if (verrous.includes(nom)) {
+      const cad = document.createElement('span');
+      cad.className   = 'fich-verrou';
+      cad.textContent = '🔒';
+      cad.title       = 'Lecture seule';
+      item.appendChild(cad);
+    }
     item.appendChild(sup);
     fichListe.appendChild(item);
   });
@@ -1176,11 +1302,15 @@ async function ouvrirFichier(nom) {
 }
 
 function supprimerFichier(nom) {
+  if (estVerrouille(nom) &&
+      !confirm('🔒 ' + nom + ' est en lecture seule. Le supprimer quand même ?')) return;
   if (!confirm('Supprimer ' + nom + ' ?')) return;
   localStorage.removeItem('jealgo_' + nom);
   const liste = getListe().filter(n => n !== nom);
   setListe(liste);
+  setVerrous(getVerrous().filter(n => n !== nom));
   if (cheminFichier === nom) {
+    editeur.readOnly = false;
     editeur.value = '';
     titreFichier  = 'sans_titre.algo';
     cheminFichier = null;
@@ -1210,11 +1340,14 @@ document.getElementById('renommer-ok').addEventListener('click', async () => {
   localStorage.removeItem('jealgo_' + renommerAncien);
   const liste = getListe().map(n => n === renommerAncien ? nouveau : n);
   setListe(liste);
+  // le verrou suit le fichier renommé
+  setVerrous(getVerrous().map(n => n === renommerAncien ? nouveau : n));
   if (cheminFichier === renommerAncien) {
     titreFichier  = nouveau;
     cheminFichier = nouveau;
     await chargerModule(getExtension(nouveau));
     sauvegarderBrouillon();
+    appliquerVerrou();
   }
   fermerPopup('overlay-renommer');
   majPanneauFichiers();
@@ -1237,6 +1370,7 @@ function ouvrirPopupNouveau(estSauvegarde) {
       if (editeur.value && !confirm('Créer un nouveau fichier ? Le travail actuel sera perdu.')) {
         fermerPopup('overlay-nouveau'); return;
       }
+      editeur.readOnly = false;
       editeur.value = '';
       historique = []; futur = [];
     }
@@ -1263,6 +1397,7 @@ importInput.addEventListener('change', async e => {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = async ev => {
+    editeur.readOnly = false;
     editeur.value = ev.target.result;
     const nom = file.name;
     titreFichier  = nom;
