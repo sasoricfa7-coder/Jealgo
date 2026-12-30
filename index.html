@@ -19,6 +19,7 @@
 <body>
 
 <input type="file" id="import-input" accept="*">
+<input type="file" id="import-dossier-input" webkitdirectory multiple style="display:none">
 
 <div id="toolbar">
   <button class="btn" id="btn-fich" onclick="toggleFichiers()">≡ Fich</button>
@@ -35,7 +36,8 @@
 </div>
 
 <div id="menu-plus">
-  <button class="btn btn-import" onclick="importerFichier()">📂 Importer</button>
+  <button class="btn btn-import" onclick="importerFichier()">📂 Importer un fichier</button>
+  <button class="btn btn-import" onclick="importerDossier()">📁 Importer un dossier</button>
   <button class="btn btn-export" onclick="exporterFichier()">💾 Exporter</button>
   <button class="btn" onclick="window.open('https://github.com/sasoricfa7-coder/Jealgo','_blank','noopener')">📜 Code source (AGPLv3+)</button>
 </div>
@@ -46,7 +48,8 @@
   <div id="panneau-fich">
     <div id="fich-header">📁 Fichiers</div>
     <div id="fich-liste"></div>
-    <div id="fich-nouveau" onclick="nouveauFichier()">+ Nouveau fichier</div>
+    <div id="fich-nouveau" onclick="nouveauFichier()">+ Fichier</div>
+    <div id="fich-nouveau-dossier" onclick="nouveauDossier()">+ Dossier</div>
   </div>
 
   <div id="zone-edition">

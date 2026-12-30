@@ -441,3 +441,24 @@ body { display: flex; flex-direction: column; height: 100vh; }
 }
 .popup-btn-ok      { background: #2d7a45; }
 .popup-btn-annuler { background: #555; }
+
+/* ── Dossiers ── */
+.fich-dossier .fich-nom { color: #ddd; font-weight: bold; }
+.fich-fleche { width: 10px; flex-shrink: 0; color: #888; font-size: 11px; }
+.fich-plus { color: #8a8; font-weight: bold; }
+.fich-plus:hover { color: #6e6; background: #1a2a1a; }
+#fich-nouveau-dossier {
+  margin: 0 8px 6px;
+  padding: 10px 8px;
+  background: #252528;
+  border: 1px dashed #444;
+  border-radius: 6px;
+  color: #888;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#fich-nouveau-dossier:hover { background: #2a2a2e; color: #aaa; }

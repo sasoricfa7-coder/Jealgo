@@ -88,6 +88,7 @@ function prechauffer() {
 }
 
 function getExtension(nom) {
+  nom = nom.slice(nom.lastIndexOf('/') + 1);
   const idx = nom.lastIndexOf('.');
   return idx >= 0 ? nom.slice(idx).toLowerCase() : '*';
 }
@@ -670,52 +671,262 @@ function setListe(l) {
   localStorage.setItem('jealgo_liste', JSON.stringify(l));
 }
 
+// ── DOSSIERS ──
+// Un dossier n'est qu'un préfixe de chemin (« exemples/c/salut.c »). Seuls les dossiers
+// vides créés à la main sont mémorisés à part.
+const CLE_DOSSIERS = 'jealgo_dossiers';
+const CLE_FERMES   = 'jealgo_dossiers_fermes';
+let renommerEstDossier = false;
+
+function lireTab(cle) {
+  try { const v = JSON.parse(localStorage.getItem(cle) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (_) { return []; }
+}
+const getDossiers = () => lireTab(CLE_DOSSIERS);
+const setDossiers = l => localStorage.setItem(CLE_DOSSIERS, JSON.stringify(l));
+const getFermes   = () => lireTab(CLE_FERMES);
+const setFermes   = l => localStorage.setItem(CLE_FERMES, JSON.stringify(l));
+const sousDossier = (nom, dossier) => nom.startsWith(dossier + '/');
+
+function nettoyerChemin(s) {
+  const c = String(s).trim().replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/^\/+|\/+$/g, '');
+  if (!c || c.split('/').some(p => p === '.' || p === '..')) return '';
+  return c;
+}
+
+function construireArbre() {
+  const racine = { dossiers: new Map(), fichiers: [] };
+  const noeud = chemin => {
+    let n = racine;
+    for (const p of chemin.split('/')) {
+      if (!n.dossiers.has(p)) n.dossiers.set(p, { dossiers: new Map(), fichiers: [] });
+      n = n.dossiers.get(p);
+    }
+    return n;
+  };
+  for (const d of getDossiers()) noeud(d);
+  for (const nom of getListe()) {
+    const i = nom.lastIndexOf('/');
+    (i < 0 ? racine : noeud(nom.slice(0, i))).fichiers.push(nom);
+  }
+  return racine;
+}
+
+function basculerDossier(d) {
+  const f = getFermes();
+  setFermes(f.includes(d) ? f.filter(x => x !== d) : [...f, d]);
+  majPanneauFichiers();
+}
+
 function majPanneauFichiers() {
   fichListe.innerHTML = '';
-  const liste = getListe();
-  if (!liste.length) {
+  if (!getListe().length && !getDossiers().length) {
     const vide = document.createElement('div');
     vide.style.cssText = 'color:#555;font-size:11px;padding:16px 10px;text-align:center;line-height:1.8;';
-    vide.textContent = 'Aucun fichier\nUtilise + Nouveau';
+    vide.textContent = 'Aucun fichier\nUtilise + Fichier ou + Dossier';
     fichListe.appendChild(vide);
     return;
   }
-  const verrous = getVerrous();
-  liste.forEach(nom => {
-    const ext  = getExtension(nom);
-    const info = REGISTRE[ext] || REGISTRE['*'];
-    const item = document.createElement('div');
-    item.className = 'fich-item' + (nom === cheminFichier ? ' actif' : '');
+  const verrous = getVerrous(), fermes = getFermes();
 
-    const icone = document.createElement('span');
-    icone.className   = 'fich-icone';
-    icone.textContent = info.icone;
+  const dessiner = (n, chemin, prof) => {
+    [...n.dossiers.keys()].sort((x, y) => x.localeCompare(y)).forEach(nomD => {
+      const cd    = chemin ? chemin + '/' + nomD : nomD;
+      const ferme = fermes.includes(cd);
+      const item  = document.createElement('div');
+      item.className = 'fich-item fich-dossier';
+      item.style.paddingLeft = (10 + prof * 14) + 'px';
 
-    const nomEl = document.createElement('span');
-    nomEl.className   = 'fich-nom';
-    nomEl.textContent = nom;
-    nomEl.title       = 'Clic: ouvrir  |  Double-clic: renommer';
-    nomEl.addEventListener('click',    () => ouvrirFichier(nom));
-    nomEl.addEventListener('dblclick', () => demanderRenommer(nom));
+      const fl = document.createElement('span');
+      fl.className = 'fich-fleche';
+      fl.textContent = ferme ? '▸' : '▾';
+      const ic = document.createElement('span');
+      ic.className = 'fich-icone';
+      ic.textContent = '📁';
+      const nomEl = document.createElement('span');
+      nomEl.className = 'fich-nom';
+      nomEl.textContent = nomD;
+      nomEl.title = 'Clic: replier/déplier  |  Double-clic: renommer';
+      item.addEventListener('click', () => basculerDossier(cd));
+      nomEl.addEventListener('dblclick', e => { e.stopPropagation(); demanderRenommerDossier(cd); });
 
-    const sup = document.createElement('button');
-    sup.className   = 'fich-sup';
-    sup.textContent = '🗑';
-    sup.addEventListener('click', e => { e.stopPropagation(); supprimerFichier(nom); });
+      const plus = document.createElement('button');
+      plus.className = 'fich-sup fich-plus';
+      plus.textContent = '＋';
+      plus.title = 'Nouveau fichier dans ce dossier';
+      plus.addEventListener('click', e => { e.stopPropagation(); ouvrirPopupNouveau(false, cd); });
+      const sup = document.createElement('button');
+      sup.className = 'fich-sup';
+      sup.textContent = '🗑';
+      sup.addEventListener('click', e => { e.stopPropagation(); supprimerDossier(cd); });
 
-    item.appendChild(icone);
-    item.appendChild(nomEl);
-    if (verrous.includes(nom)) {
-      const cad = document.createElement('span');
-      cad.className   = 'fich-verrou';
-      cad.textContent = '🔒';
-      cad.title       = 'Lecture seule';
-      item.appendChild(cad);
-    }
-    item.appendChild(sup);
-    fichListe.appendChild(item);
-  });
+      [fl, ic, nomEl, plus, sup].forEach(x => item.appendChild(x));
+      fichListe.appendChild(item);
+      if (!ferme) dessiner(n.dossiers.get(nomD), cd, prof + 1);
+    });
+
+    n.fichiers.forEach(nom => {
+      const info = REGISTRE[getExtension(nom)] || REGISTRE['*'];
+      const item = document.createElement('div');
+      item.className = 'fich-item' + (nom === cheminFichier ? ' actif' : '');
+      item.style.paddingLeft = (10 + prof * 14) + 'px';
+
+      const icone = document.createElement('span');
+      icone.className   = 'fich-icone';
+      icone.textContent = info.icone;
+      const nomEl = document.createElement('span');
+      nomEl.className   = 'fich-nom';
+      nomEl.textContent = nom.slice(nom.lastIndexOf('/') + 1);
+      nomEl.title       = nom + '\nClic: ouvrir  |  Double-clic: renommer / déplacer';
+      nomEl.addEventListener('click',    () => ouvrirFichier(nom));
+      nomEl.addEventListener('dblclick', () => demanderRenommer(nom));
+      const sup = document.createElement('button');
+      sup.className   = 'fich-sup';
+      sup.textContent = '🗑';
+      sup.addEventListener('click', e => { e.stopPropagation(); supprimerFichier(nom); });
+
+      item.appendChild(icone);
+      item.appendChild(nomEl);
+      if (verrous.includes(nom)) {
+        const cad = document.createElement('span');
+        cad.className   = 'fich-verrou';
+        cad.textContent = '🔒';
+        cad.title       = 'Lecture seule';
+        item.appendChild(cad);
+      }
+      item.appendChild(sup);
+      fichListe.appendChild(item);
+    });
+  };
+  dessiner(construireArbre(), '', 0);
 }
+
+window.nouveauDossier = function() { ouvrirPopupDossier(''); };
+
+function ouvrirPopupDossier(prefixe) {
+  const input = document.getElementById('nouveau-input');
+  const ok    = document.getElementById('nouveau-ok');
+  input.value = prefixe ? prefixe + '/' : '';
+  document.getElementById('nouveau-titre').textContent = 'Nouveau dossier';
+  input.placeholder = 'mon_dossier  (ou  parent/sous_dossier)';
+  ok.textContent = 'Créer';
+  ok.onclick = () => {
+    const c = nettoyerChemin(input.value);
+    if (!c) { alert('Nom de dossier invalide'); return; }
+    const l = getDossiers();
+    if (!l.includes(c)) { l.push(c); setDossiers(l); }
+    setFermes(getFermes().filter(f => f !== c && !sousDossier(c, f)));   // le dossier reste visible
+    fermerPopup('overlay-nouveau');
+    majPanneauFichiers();
+  };
+  document.getElementById('overlay-nouveau').classList.add('visible');
+  setTimeout(() => input.focus(), 100);
+}
+
+function reinitialiserEditeur() {
+  editeur.readOnly = false;
+  editeur.value = '';
+  titreFichier  = 'sans_titre.algo';
+  cheminFichier = null;
+  localStorage.removeItem(CLE_BROUILLON);
+  localStorage.removeItem(CLE_TITRE);
+  localStorage.removeItem(CLE_CHEMIN);
+  chargerModule('.algo');
+  majTout();
+}
+
+function supprimerDossier(d) {
+  const fichiers = getListe().filter(n => sousDossier(n, d));
+  const lectureSeule = fichiers.filter(n => estVerrouille(n)).length;
+  if (!confirm('Supprimer le dossier « ' + d + ' » et ses ' + fichiers.length + ' fichier(s) ?' +
+      (lectureSeule ? '\n🔒 ' + lectureSeule + ' fichier(s) sont en lecture seule.' : ''))) return;
+  fichiers.forEach(n => localStorage.removeItem('jealgo_' + n));
+  setListe(getListe().filter(n => !sousDossier(n, d)));
+  setVerrous(getVerrous().filter(n => !sousDossier(n, d)));
+  const dedans = x => x === d || sousDossier(x, d);
+  setDossiers(getDossiers().filter(x => !dedans(x)));
+  setFermes(getFermes().filter(x => !dedans(x)));
+  if (cheminFichier && sousDossier(cheminFichier, d)) reinitialiserEditeur();
+  majPanneauFichiers();
+}
+
+function demanderRenommerDossier(d) {
+  renommerAncien = d;
+  renommerEstDossier = true;
+  const input = document.getElementById('renommer-input');
+  input.value = d;
+  document.getElementById('overlay-renommer').classList.add('visible');
+  setTimeout(() => input.focus(), 100);
+}
+
+function renommerDossierEffectif(ancien, brut) {
+  const nouveau = nettoyerChemin(brut);
+  if (!nouveau) { alert('Nom de dossier invalide'); return; }
+  if (nouveau === ancien) { fermerPopup('overlay-renommer'); return; }
+  if (sousDossier(nouveau, ancien)) { alert('Impossible de déplacer un dossier dans lui-même'); return; }
+  const liste   = getListe();
+  const deplace = n => nouveau + n.slice(ancien.length);
+  const touches = liste.filter(n => sousDossier(n, ancien));
+  const conflits = touches.filter(n => liste.includes(deplace(n)));
+  if (conflits.length) { alert('Ces fichiers existent déjà :\n' + conflits.map(deplace).join('\n')); return; }
+  touches.forEach(n => {
+    localStorage.setItem('jealgo_' + deplace(n), localStorage.getItem('jealgo_' + n) || '');
+    localStorage.removeItem('jealgo_' + n);
+  });
+  setListe(liste.map(n => sousDossier(n, ancien) ? deplace(n) : n));
+  setVerrous(getVerrous().map(n => sousDossier(n, ancien) ? deplace(n) : n));
+  const mv = x => (x === ancien || sousDossier(x, ancien)) ? nouveau + x.slice(ancien.length) : x;
+  setDossiers(getDossiers().map(mv));
+  setFermes(getFermes().map(mv));
+  if (cheminFichier && sousDossier(cheminFichier, ancien)) {
+    cheminFichier = deplace(cheminFichier);
+    titreFichier  = cheminFichier;
+    sauvegarderBrouillon();
+    appliquerVerrou();
+  }
+  fermerPopup('overlay-renommer');
+  majPanneauFichiers();
+  majStatut();
+}
+
+// ── IMPORT D'UN DOSSIER ──
+const importDossierInput = document.getElementById('import-dossier-input');
+window.importerDossier = function() { importDossierInput.click(); };
+
+importDossierInput.addEventListener('change', async e => {
+  const choisis = Array.from(e.target.files || []);
+  importDossierInput.value = '';
+  if (!choisis.length) return;
+  let lus = [], ignores = 0;
+  for (const f of choisis) {
+    // sans chemin relatif (téléphone) : tout va dans un dossier « import »
+    const chemin = nettoyerChemin(f.webkitRelativePath || ('import/' + f.name));
+    if (!chemin || chemin.split('/').some(p => p.startsWith('.')) || f.size > 1048576) { ignores++; continue; }
+    const txt = await f.text();
+    if (txt.includes('\u0000') || txt.includes('\uFFFD')) { ignores++; continue; }   // binaire
+    lus.push([chemin, txt]);
+  }
+  const liste = getListe();
+  const existants = lus.filter(([c]) => liste.includes(c)).length;
+  if (existants && !confirm(existants + ' fichier(s) existent déjà. Les remplacer ?')) {
+    lus = lus.filter(([c]) => !liste.includes(c));
+  }
+  let ecrits = 0;
+  try {
+    for (const [c, txt] of lus) {
+      localStorage.setItem('jealgo_' + c, txt);
+      if (!liste.includes(c)) liste.push(c);
+      ecrits++;
+    }
+  } catch (_) {
+    alert('Espace de stockage du navigateur plein : import interrompu.');
+  }
+  setListe(liste);
+  if (!panneauFichOuvert) toggleFichiers();
+  majPanneauFichiers();
+  statut.textContent = '📁 ' + ecrits + ' fichier(s) importé(s)' + (ignores ? ' — ' + ignores + ' ignoré(s) (binaires, cachés ou trop gros)' : '');
+  setTimeout(majStatut, 4000);
+});
 
 function sauverFichierSilencieux(nom) {
   if (!nom) return;
@@ -769,6 +980,7 @@ function supprimerFichier(nom) {
 
 function demanderRenommer(nom) {
   renommerAncien = nom;
+  renommerEstDossier = false;
   const input = document.getElementById('renommer-input');
   input.value = nom;
   document.getElementById('overlay-renommer').classList.add('visible');
@@ -778,6 +990,9 @@ function demanderRenommer(nom) {
 document.getElementById('renommer-ok').addEventListener('click', async () => {
   let nouveau = document.getElementById('renommer-input').value.trim();
   if (!nouveau) return;
+  if (renommerEstDossier) { renommerDossierEffectif(renommerAncien, nouveau); return; }
+  nouveau = nettoyerChemin(nouveau);
+  if (!nouveau) { alert('Nom invalide'); return; }
   if (nouveau === renommerAncien) { fermerPopup('overlay-renommer'); return; }
   const contenu = localStorage.getItem('jealgo_' + renommerAncien) || '';
   localStorage.setItem('jealgo_' + nouveau, contenu);
@@ -800,18 +1015,20 @@ document.getElementById('renommer-ok').addEventListener('click', async () => {
 
 window.nouveauFichier = function() { ouvrirPopupNouveau(false); };
 
-function ouvrirPopupNouveau(estSauvegarde) {
+function ouvrirPopupNouveau(estSauvegarde, prefixe = '') {
   const input = document.getElementById('nouveau-input');
   const ok    = document.getElementById('nouveau-ok');
   const titre = document.getElementById('nouveau-titre');
-  input.value       = '';
+  input.value       = prefixe ? prefixe + '/' : '';
   titre.textContent = estSauvegarde ? 'Enregistrer sous' : 'Nouveau fichier';
   input.placeholder = estSauvegarde ? titreFichier : 'mon_fichier.algo';
   ok.textContent    = estSauvegarde ? 'Enregistrer' : 'Créer';
   ok.onclick = async () => {
-    let nom = input.value.trim() || (estSauvegarde ? titreFichier : 'sans_titre.algo');
+    let nom = input.value.trim();
+    if (nom.endsWith('/')) nom += 'sans_titre.algo';
+    nom = nettoyerChemin(nom) || (estSauvegarde ? titreFichier : 'sans_titre.algo');
     if (!estSauvegarde) {
-      if (editeur.value && !confirm('Créer un nouveau fichier ? Le travail actuel sera perdu.')) {
+      if (editeur.value && !cheminFichier && !confirm('Créer un nouveau fichier ? Le travail actuel sera perdu.')) {
         fermerPopup('overlay-nouveau'); return;
       }
       editeur.readOnly = false;
@@ -861,7 +1078,7 @@ window.exporterFichier = function() {
   const blob = new Blob([editeur.value], { type:'text/plain' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
-  a.href = url; a.download = nom; a.click();
+  a.href = url; a.download = nom.slice(nom.lastIndexOf('/') + 1); a.click();
   URL.revokeObjectURL(url);
 };
 

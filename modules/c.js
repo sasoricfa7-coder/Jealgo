@@ -19,11 +19,19 @@ function chargerPicoc() {
   return chargementC;
 }
 
+// PicoC n'affiche une ligne qu'à son « \n » : on ajoute un \n final autour de main()
+function completerC(code) {
+  const r = /\bmain\s*\(\s*(void)?\s*\)/.exec(code);
+  if (!r) return code;
+  return code.slice(0, r.index) + '__jealgo_main()' + code.slice(r.index + r[0].length) +
+         '\nint main() { __jealgo_main(); printf("\\n"); return 0; }\n';
+}
+
 async function executerC(code) {
   try { await chargerPicoc(); }
   catch (e) { return '❌ Impossible de charger l\'interpréteur C :\n' + e.message; }
   const sortie = [];
-  window.picocjs.runC(code, ligne => sortie.push(ligne));
+  window.picocjs.runC(completerC(code), ligne => sortie.push(ligne));
   // le programme tourne d'un seul bloc : dès qu'une sortie arrive, tout est arrivé
   const debut = Date.now();
   while (!sortie.length && Date.now() - debut < 4000) await new Promise(r => setTimeout(r, 50));
