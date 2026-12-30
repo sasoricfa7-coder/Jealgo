@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// JeAlgo — Copyright (C) 2026 Sasori
+// Logiciel libre : redistribuable et modifiable selon la GNU Affero General
+// Public License version 3, ou (à votre choix) toute version ultérieure. Voir LICENSE.
+
 // ════════════════════════════════════════════════
 // MODULE PYTHON — .py
 // Chargé en RAM uniquement quand nécessaire
@@ -7,7 +12,15 @@ const MODULE_PYTHON = {
   extensions: ['.py'],
   couleur:    '#3572A5',
   icone:      '🐍',
-  compilateur: null, // sera: Pyodide (Python dans le navigateur)
+  compilateur: {
+    prechauffer: async () => (await import('./evana.js')).prechauffer(),
+    executer:    async (code) => (await import('./evana.js')).executerPython(code)
+  },
+  // numéro de la dernière ligne de prog.py citée dans le message d'erreur
+  ligneErreur(sortie) {
+    const m = [...String(sortie).matchAll(/File "prog\.py", line (\d+)/g)];
+    return m.length ? parseInt(m[m.length - 1][1], 10) : null;
+  },
 
   mots_cles: [
     'False','None','True','and','as','assert','async','await',

@@ -1,9 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// JeAlgo — Copyright (C) 2026 Sasori
+// Logiciel libre : redistribuable et modifiable selon la GNU Affero General
+// Public License version 3, ou (à votre choix) toute version ultérieure. Voir LICENSE.
+
+// ── Exécution du C : PicoC (interpréteur C en WebAssembly, licence MIT) ──
+const BASE_C = new URL('../', import.meta.url).href;
+let chargementC = null;
+
+function chargerPicoc() {
+  if (window.picocjs) return Promise.resolve();
+  if (!chargementC) chargementC = new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = BASE_C + 'lib/picoc.umd.js';
+    s.onload = ok;
+    s.onerror = () => { chargementC = null; ko(new Error('lib/picoc.umd.js introuvable')); };
+    document.head.appendChild(s);
+  });
+  return chargementC;
+}
+
+async function executerC(code) {
+  try { await chargerPicoc(); }
+  catch (e) { return '❌ Impossible de charger l\'interpréteur C :\n' + e.message; }
+  const sortie = [];
+  window.picocjs.runC(code, ligne => sortie.push(ligne));
+  // le programme tourne d'un seul bloc : dès qu'une sortie arrive, tout est arrivé
+  const debut = Date.now();
+  while (!sortie.length && Date.now() - debut < 4000) await new Promise(r => setTimeout(r, 50));
+  return sortie.join('\n').trim() || '(aucune sortie)';
+}
+
 const MODULE_C = {
   nom:        'C',
   extensions: ['.c', '.h'],
   couleur:    '#555555',
   icone:      '©',
-  compilateur: null,
+  compilateur: {
+    prechauffer: () => chargerPicoc().catch(() => {}),
+    executer:    executerC
+  },
+  // PicoC signale les erreurs ainsi : « file.c:2:22 comma expected »
+  ligneErreur(sortie) {
+    const m = String(sortie).match(/file\.c:(\d+):/);
+    return m ? parseInt(m[1], 10) : null;
+  },
 
   mots_cles: [
     'auto','break','case','char','const','continue','default',

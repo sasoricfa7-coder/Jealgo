@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// JeAlgo — Copyright (C) 2026 Sasori
+// Logiciel libre : redistribuable et modifiable selon la GNU Affero General
+// Public License version 3, ou (à votre choix) toute version ultérieure. Voir LICENSE.
+
 (function () {
   const CLE = 'jealgo_theme';
   const racine = document.documentElement;
