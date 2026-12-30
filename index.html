@@ -805,6 +805,7 @@ async function restaurerBrouillon() {
       await chargerModule('.algo');
     }
   }
+}
 
 setInterval(sauvegarderBrouillon, 3000);
 window.addEventListener('beforeunload', sauvegarderBrouillon);
