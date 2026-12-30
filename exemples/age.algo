@@ -1,0 +1,9 @@
+Algorithme calcul_age
+Variables
+age, annee_naissance: entier
+Debut
+    Ecrire("Entrez votre date de naissance : ")
+    Lire(annee_naissance)
+    age ← 2026 - annee_naissance
+    Ecrire("En 2026 vous avez ", age, "ans")
+Fin

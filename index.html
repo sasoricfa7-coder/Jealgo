@@ -762,6 +762,31 @@ function sauvegarderBrouillon() {
   localStorage.setItem(CLE_CHEMIN,    cheminFichier || '');
 }
 
+// ── EXEMPLES PRÉINSTALLÉS : lus dans le dossier exemples/ (1re ouverture) ──
+// Renvoie le nom du fichier à ouvrir en premier, ou null si rien n'est disponible.
+async function semerExemples() {
+  try {
+    const rep = await fetch('exemples/index.json', { cache: 'no-cache' });
+    if (!rep.ok) return null;
+    const noms = await rep.json();
+    if (!Array.isArray(noms) || !noms.length) return null;
+    const liste = getListe();
+    for (const n of noms) {
+      const cle = 'exemples/' + n;
+      if (localStorage.getItem('jealgo_' + cle) === null) {
+        const r = await fetch('exemples/' + n, { cache: 'no-cache' });
+        if (!r.ok) continue;
+        localStorage.setItem('jealgo_' + cle, await r.text());
+      }
+      if (!liste.includes(cle)) liste.push(cle);
+    }
+    setListe(liste);
+    return 'exemples/' + noms[0];
+  } catch (_) {
+    return null;
+  }
+}
+
 async function restaurerBrouillon() {
   const texte  = localStorage.getItem(CLE_BROUILLON);
   const titre  = localStorage.getItem(CLE_TITRE);
@@ -772,9 +797,14 @@ async function restaurerBrouillon() {
     cheminFichier = chemin || null;
     await chargerModule(getExtension(titreFichier));
   } else {
-    await chargerModule('.algo');
+    const premier = await semerExemples();
+    if (premier) {
+      await ouvrirFichier(premier);
+      if (window.innerWidth > 700 && !panneauFichOuvert) toggleFichiers();
+    } else {
+      await chargerModule('.algo');
+    }
   }
-}
 
 setInterval(sauvegarderBrouillon, 3000);
 window.addEventListener('beforeunload', sauvegarderBrouillon);

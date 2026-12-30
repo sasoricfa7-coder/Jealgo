@@ -1,0 +1,11 @@
+Algorithme somme
+Variables
+a, b, s: entier
+Debut
+    Ecrire("Premier nombre : ")
+    Lire(a)
+    Ecrire("Deuxieme nombre : ")
+    Lire(b)
+    s ← a + b
+    Ecrire("La somme vaut ", s)
+Fin
