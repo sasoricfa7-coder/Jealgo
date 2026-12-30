@@ -1,9 +1,5 @@
 [
- "algo/salut.algo",
- "algo/age.algo",
- "algo/somme.algo",
- "c/salut.c",
- "c/somme.c",
- "python/salut.py",
- "python/somme.py"
+ "salut.algo",
+ "age.algo",
+ "somme.algo"
 ]

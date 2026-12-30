@@ -39,6 +39,7 @@
   <button class="btn btn-import" onclick="importerFichier()">📂 Importer un fichier</button>
   <button class="btn btn-import" onclick="importerDossier()">📁 Importer un dossier</button>
   <button class="btn btn-export" onclick="exporterFichier()">💾 Exporter</button>
+  <button class="btn" onclick="ouvrirSignalement()">🐞 Signaler un bug</button>
   <button class="btn" onclick="window.open('https://github.com/sasoricfa7-coder/Jealgo','_blank','noopener')">📜 Code source (AGPLv3+)</button>
 </div>
 
@@ -98,6 +99,20 @@
     <button class="popup-btn popup-btn-ok" id="nouveau-ok">Créer</button>
     <button class="popup-btn popup-btn-annuler"
             onclick="fermerPopup('overlay-nouveau')">Annuler</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-bug">
+  <div class="popup">
+    <h3>🐞 Signaler un bug</h3>
+    <label>Que s'est-il passé ? Qu'attendais-tu ?</label>
+    <textarea id="bug-texte" rows="5" placeholder="Ex. : j'ai écrit ce programme, j'ai appuyé sur ▶, et j'ai obtenu…"></textarea>
+    <label class="bug-case"><input type="checkbox" id="bug-joindre" checked> Joindre mon code et le résultat affiché</label>
+    <button class="popup-btn popup-btn-ok" onclick="signalerGitHub()">🐙 Envoyer sur GitHub (compte requis, public)</button>
+    <button class="popup-btn" id="bug-wa" style="background:#25a244;display:none" onclick="signalerWhatsApp()">💬 Envoyer par WhatsApp</button>
+    <button class="popup-btn" id="bug-email" style="background:#1a5a8a;display:none" onclick="signalerEmail()">📧 Envoyer par e-mail</button>
+    <button class="popup-btn" style="background:#6a3a8a" onclick="copierSignalement()">📋 Copier le rapport</button>
+    <button class="popup-btn popup-btn-annuler" onclick="fermerPopup('overlay-bug')">Annuler</button>
   </div>
 </div>
 

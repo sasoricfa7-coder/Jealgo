@@ -30,9 +30,6 @@ if ('serviceWorker' in navigator) {
 const REGISTRE = {
   '.algo': { nom:'Algorithme', icone:'⚙',  couleur:'#2d7a45', fichier:'modules/algo.js'   },
   '.je':   { nom:'Algorithme', icone:'⚙',  couleur:'#2d7a45', fichier:'modules/algo.js'   },
-  '.py':   { nom:'Python',     icone:'🐍', couleur:'#3572A5', fichier:'modules/python.js' },
-  '.c':    { nom:'C',          icone:'©',  couleur:'#555555', fichier:'modules/c.js'      },
-  '.h':    { nom:'C Header',   icone:'©',  couleur:'#555555', fichier:'modules/c.js'      },
   '*':     { nom:'Texte',      icone:'📄', couleur:'#666666', fichier:'modules/texte.js'  },
 };
 
@@ -1080,6 +1077,82 @@ window.exporterFichier = function() {
   const a    = document.createElement('a');
   a.href = url; a.download = nom.slice(nom.lastIndexOf('/') + 1); a.click();
   URL.revokeObjectURL(url);
+};
+
+// ── SIGNALER UN BUG ──
+// Canaux facultatifs (laisse '' pour les masquer) :
+//   BUG_EMAIL    : ton adresse e-mail
+//   BUG_WHATSAPP : numéro international sans « + » (ex. '226XXXXXXXX')
+const BUG_DEPOT    = 'sasoricfa7-coder/Jealgo';
+const BUG_EMAIL    = '';
+const BUG_WHATSAPP = '';
+const VERSION_APP  = '2026-12-30';
+
+let derniereErreurJS = '';
+window.addEventListener('error', e => { derniereErreurJS = (e.message || '') + (e.lineno ? ' (ligne ' + e.lineno + ')' : ''); });
+window.addEventListener('unhandledrejection', e => { derniereErreurJS = 'Promesse rejetée : ' + ((e.reason && e.reason.message) || e.reason); });
+
+function rapportBug(maxCode) {
+  const desc    = document.getElementById('bug-texte').value.trim();
+  const joindre = document.getElementById('bug-joindre').checked && maxCode > 0;
+  const res     = document.getElementById('resultat-contenu').textContent || '';
+  const l = ['### Description', desc || '(non précisée)', '', '### Contexte',
+    '- JeAlgo : ' + VERSION_APP,
+    '- Navigateur : ' + navigator.userAgent,
+    '- Écran : ' + innerWidth + 'x' + innerHeight,
+    '- Fichier : ' + titreFichier + ' (' + (moduleActif ? moduleActif.nom : '?') + ')',
+    '- Ligne en erreur : ' + (ligneErreur || 'aucune')];
+  if (derniereErreurJS) l.push('- Erreur du navigateur : ' + derniereErreurJS);
+  if (document.getElementById('bug-joindre').checked && !joindre) l.push('- (code non joint : trop long, utilise « Copier le rapport »)');
+  if (joindre) {
+    const code = editeur.value;
+    l.push('', '### Code', '```', code.slice(0, maxCode) + (code.length > maxCode ? '\n[… tronqué]' : ''), '```');
+    if (res.trim()) l.push('', '### Résultat affiché', '```', res.slice(0, Math.min(1500, maxCode)), '```');
+  }
+  return l.join('\n');
+}
+
+// premier rapport dont l'adresse reste assez courte pour un lien
+function lienAvecRapport(construire) {
+  for (const max of [3000, 1200, 400, 0]) {
+    const url = construire(rapportBug(max));
+    if (url.length <= 7000) return url;
+  }
+  return construire(rapportBug(0));
+}
+
+window.ouvrirSignalement = function() {
+  document.getElementById('bug-email').style.display = BUG_EMAIL    ? 'block' : 'none';
+  document.getElementById('bug-wa').style.display    = BUG_WHATSAPP ? 'block' : 'none';
+  document.getElementById('overlay-bug').classList.add('visible');
+  setTimeout(() => document.getElementById('bug-texte').focus(), 100);
+};
+
+window.signalerGitHub = function() {
+  const desc  = document.getElementById('bug-texte').value.trim();
+  const titre = 'Bug : ' + (desc.split('\n')[0].slice(0, 60) || 'à préciser');
+  window.open(lienAvecRapport(r => 'https://github.com/' + BUG_DEPOT + '/issues/new?title=' +
+    encodeURIComponent(titre) + '&body=' + encodeURIComponent(r)), '_blank', 'noopener');
+};
+window.signalerEmail = function() {
+  window.location.href = lienAvecRapport(r => 'mailto:' + BUG_EMAIL + '?subject=' +
+    encodeURIComponent('Bug JeAlgo') + '&body=' + encodeURIComponent(r));
+};
+window.signalerWhatsApp = function() {
+  window.open(lienAvecRapport(r => 'https://wa.me/' + BUG_WHATSAPP + '?text=' + encodeURIComponent(r)), '_blank', 'noopener');
+};
+window.copierSignalement = async function() {
+  const texte = rapportBug(100000);
+  try { await navigator.clipboard.writeText(texte); }
+  catch (_) {
+    const t = document.createElement('textarea');
+    t.value = texte; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (__) {}
+    t.remove();
+  }
+  fermerPopup('overlay-bug');
+  statut.textContent = '📋 Rapport copié : colle-le dans un message';
+  setTimeout(majStatut, 3500);
 };
 
 // ── POPUPS ──

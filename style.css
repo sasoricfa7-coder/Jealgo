@@ -462,3 +462,17 @@ body { display: flex; flex-direction: column; height: 100vh; }
   touch-action: manipulation;
 }
 #fich-nouveau-dossier:hover { background: #2a2a2e; color: #aaa; }
+
+/* ── Signaler un bug ── */
+.popup textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a1c;
+  color: #eee;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+.bug-case { display: flex; align-items: center; gap: 8px; }

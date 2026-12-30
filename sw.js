@@ -3,15 +3,14 @@
 // Logiciel libre : redistribuable et modifiable selon la GNU Affero General
 // Public License version 3, ou (à votre choix) toute version ultérieure. Voir LICENSE.
 
-const CACHE = 'jealgo-v9';
+const CACHE = 'jealgo-v10';
 
 const CORE = [
   './', 'index.html', 'manifest.json', 'profil.png',
   'icon-192.png', 'icon-512.png',
   'style.css', 'app.js', 'installer.js', 'theme.js', 'theme-sombre.css',
-  'modules/algo.js', 'modules/python.js', 'modules/c.js', 'modules/texte.js',
-  'modules/evana.js', 'evana/evana.json',
-  'lib/picoc.umd.js'
+  'modules/algo.js', 'modules/texte.js',
+  'modules/evana.js', 'evana/evana.json'
 ];
 
 // Fichiers Pyodide : très lourds, jamais modifiés → cache d'abord
