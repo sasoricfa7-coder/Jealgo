@@ -108,11 +108,10 @@
     <label>Que s'est-il passé ? Qu'attendais-tu ?</label>
     <textarea id="bug-texte" rows="5" placeholder="Ex. : j'ai écrit ce programme, j'ai appuyé sur ▶, et j'ai obtenu…"></textarea>
     <label class="bug-case"><input type="checkbox" id="bug-joindre" checked> Joindre mon code et le résultat affiché</label>
-    <button class="popup-btn popup-btn-ok" onclick="signalerGitHub()">🐙 Envoyer sur GitHub (compte requis, public)</button>
-    <button class="popup-btn" id="bug-wa" style="background:#25a244;display:none" onclick="signalerWhatsApp()">💬 Envoyer par WhatsApp</button>
-    <button class="popup-btn" id="bug-email" style="background:#1a5a8a;display:none" onclick="signalerEmail()">📧 Envoyer par e-mail</button>
+    <button class="popup-btn popup-btn-ok" id="bug-envoyer" onclick="envoyerSignalement()">📨 Envoyer le signalement</button>
     <button class="popup-btn" style="background:#6a3a8a" onclick="copierSignalement()">📋 Copier le rapport</button>
     <button class="popup-btn popup-btn-annuler" onclick="fermerPopup('overlay-bug')">Annuler</button>
+    <label style="font-size:11px;color:#888">Aucun compte nécessaire. Le rapport n'est lu que par le développeur. Sans connexion, il est gardé et envoyé plus tard.</label>
   </div>
 </div>
 

@@ -476,3 +476,10 @@ body { display: flex; flex-direction: column; height: 100vh; }
   resize: vertical;
 }
 .bug-case { display: flex; align-items: center; gap: 8px; }
+
+/* ── A+ / A- : tout le texte de l'interface suit le zoom ── */
+#statut, #lang-badge, #fich-header, .fich-verrou, .fich-fleche, .sugg-tab-hint { font-size: calc(11px * var(--zoom)); }
+.fich-nom, .fich-icone, .fich-sup, #fich-nouveau, #fich-nouveau-dossier, .sugg-btn { font-size: calc(12px * var(--zoom)); }
+#panneau-resultat { font-size: calc(13px * var(--zoom)); bottom: calc(26px + 11px * (var(--zoom) - 1) * 1.3); }
+#panneau-fich.ouvert { width: min(calc(200px * var(--zoom)), 60vw); }
+#sugg-scroll.visible { height: calc(46px * var(--zoom)); }

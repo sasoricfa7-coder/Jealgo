@@ -1080,13 +1080,11 @@ window.exporterFichier = function() {
 };
 
 // ── SIGNALER UN BUG ──
-// Canaux facultatifs (laisse '' pour les masquer) :
-//   BUG_EMAIL    : ton adresse e-mail
-//   BUG_WHATSAPP : numéro international sans « + » (ex. '226XXXXXXXX')
-const BUG_DEPOT    = 'sasoricfa7-coder/Jealgo';
-const BUG_EMAIL    = '';
-const BUG_WHATSAPP = '';
-const VERSION_APP  = '2026-12-30';
+// BUG_ENDPOINT : script Google qui reçoit les signalements (e-mail + copie GitHub).
+// Vide = le bouton « Envoyer » ouvre simplement l'application e-mail.
+const BUG_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzExZaf1tNxDc3M4SpOhYk63hMwoWod63VETHJtls2GjdWoAux7v8uSVVkwoizps-zdMQ/exec';
+const BUG_EMAIL    = 'sasoricfa7@gmail.com';
+const VERSION_APP  = '2026-12-31';
 
 let derniereErreurJS = '';
 window.addEventListener('error', e => { derniereErreurJS = (e.message || '') + (e.lineno ? ' (ligne ' + e.lineno + ')' : ''); });
@@ -1103,7 +1101,7 @@ function rapportBug(maxCode) {
     '- Fichier : ' + titreFichier + ' (' + (moduleActif ? moduleActif.nom : '?') + ')',
     '- Ligne en erreur : ' + (ligneErreur || 'aucune')];
   if (derniereErreurJS) l.push('- Erreur du navigateur : ' + derniereErreurJS);
-  if (document.getElementById('bug-joindre').checked && !joindre) l.push('- (code non joint : trop long, utilise « Copier le rapport »)');
+  if (document.getElementById('bug-joindre').checked && !joindre) l.push('- (code non joint : trop long)');
   if (joindre) {
     const code = editeur.value;
     l.push('', '### Code', '```', code.slice(0, maxCode) + (code.length > maxCode ? '\n[… tronqué]' : ''), '```');
@@ -1112,35 +1110,106 @@ function rapportBug(maxCode) {
   return l.join('\n');
 }
 
-// premier rapport dont l'adresse reste assez courte pour un lien
-function lienAvecRapport(construire) {
-  for (const max of [3000, 1200, 400, 0]) {
-    const url = construire(rapportBug(max));
-    if (url.length <= 7000) return url;
-  }
-  return construire(rapportBug(0));
+// ── File d'attente (hors connexion) ──
+// Sans connexion, le signalement est gardé dans IndexedDB. Le service worker l'envoie dès que
+// le navigateur est en ligne, même si JeAlgo est fermé (Chrome, Edge, Brave). Sinon, JeAlgo
+// l'envoie à sa prochaine ouverture.
+function baseFile() {
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open('jealgo-signalements', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('file', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result);
+    r.onerror   = () => ko(r.error);
+  });
 }
 
+async function mettreEnFile(rapport) {
+  const base = await baseFile();
+  await new Promise((ok, ko) => {
+    const t = base.transaction('file', 'readwrite');
+    t.objectStore('file').put({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), url: BUG_ENDPOINT, rapport });
+    t.oncomplete = ok;
+    t.onerror = () => ko(t.error);
+  });
+  base.close();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if ('sync' in reg) await reg.sync.register('envoi-signalements');
+  } catch (_) {}
+}
+
+async function viderFile() {
+  let base;
+  try { base = await baseFile(); } catch (_) { return; }
+  const tous = await new Promise(ok => {
+    const q = base.transaction('file').objectStore('file').getAll();
+    q.onsuccess = () => ok(q.result);
+    q.onerror   = () => ok([]);
+  });
+  for (const it of tous) {
+    // on retire l'élément avant l'envoi : jamais d'envoi en double (page + service worker)
+    const pris = await new Promise(ok => {
+      const t = base.transaction('file', 'readwrite'), s = t.objectStore('file'), g = s.get(it.id);
+      g.onsuccess = () => { if (g.result) s.delete(it.id); ok(!!g.result); };
+      g.onerror   = () => ok(false);
+    });
+    if (!pris) continue;
+    try {
+      await fetch(it.url, { method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ rapport: it.rapport }) });
+    } catch (_) {
+      await new Promise(ok => { const t = base.transaction('file', 'readwrite'); t.objectStore('file').put(it); t.oncomplete = ok; t.onerror = ok; });
+    }
+  }
+  base.close();
+}
+window.addEventListener('online', viderFile);
+setTimeout(viderFile, 4000);
+
 window.ouvrirSignalement = function() {
-  document.getElementById('bug-email').style.display = BUG_EMAIL    ? 'block' : 'none';
-  document.getElementById('bug-wa').style.display    = BUG_WHATSAPP ? 'block' : 'none';
   document.getElementById('overlay-bug').classList.add('visible');
   setTimeout(() => document.getElementById('bug-texte').focus(), 100);
 };
 
-window.signalerGitHub = function() {
-  const desc  = document.getElementById('bug-texte').value.trim();
-  const titre = 'Bug : ' + (desc.split('\n')[0].slice(0, 60) || 'à préciser');
-  window.open(lienAvecRapport(r => 'https://github.com/' + BUG_DEPOT + '/issues/new?title=' +
-    encodeURIComponent(titre) + '&body=' + encodeURIComponent(r)), '_blank', 'noopener');
-};
+// e-mail : premier rapport dont l'adresse reste assez courte
 window.signalerEmail = function() {
-  window.location.href = lienAvecRapport(r => 'mailto:' + BUG_EMAIL + '?subject=' +
-    encodeURIComponent('Bug JeAlgo') + '&body=' + encodeURIComponent(r));
+  for (const max of [3000, 1200, 400, 0]) {
+    const url = 'mailto:' + BUG_EMAIL + '?subject=' + encodeURIComponent('Bug JeAlgo') +
+                '&body=' + encodeURIComponent(rapportBug(max));
+    if (url.length <= 7000 || max === 0) { window.location.href = url; return; }
+  }
 };
-window.signalerWhatsApp = function() {
-  window.open(lienAvecRapport(r => 'https://wa.me/' + BUG_WHATSAPP + '?text=' + encodeURIComponent(r)), '_blank', 'noopener');
+
+// envoi direct, sans compte : le script Google envoie l'e-mail et classe une copie sur GitHub
+window.envoyerSignalement = async function() {
+  if (!BUG_ENDPOINT) { signalerEmail(); return; }
+  const bouton = document.getElementById('bug-envoyer');
+  bouton.disabled = true;
+  bouton.textContent = '⏳ Envoi…';
+  const rapport = rapportBug(6000);
+  let message;
+  try {
+    try {
+      if (!navigator.onLine) throw new Error('hors ligne');
+      await fetch(BUG_ENDPOINT, { method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ rapport }) });
+      message = '✅ Signalement envoyé, merci !';
+    } catch (_) {
+      await mettreEnFile(rapport);
+      message = '📨 Pas de connexion : signalement gardé, il partira dès que le navigateur sera en ligne';
+    }
+    document.getElementById('bug-texte').value = '';
+    fermerPopup('overlay-bug');
+    statut.textContent = message;
+    setTimeout(majStatut, 6000);
+  } catch (_) {
+    alert('Envoi et sauvegarde impossibles. Utilise « Copier le rapport » et colle-le dans un message.');
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = '📨 Envoyer le signalement';
+  }
 };
+
 window.copierSignalement = async function() {
   const texte = rapportBug(100000);
   try { await navigator.clipboard.writeText(texte); }

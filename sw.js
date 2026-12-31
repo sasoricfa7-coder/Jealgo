@@ -3,7 +3,7 @@
 // Logiciel libre : redistribuable et modifiable selon la GNU Affero General
 // Public License version 3, ou (à votre choix) toute version ultérieure. Voir LICENSE.
 
-const CACHE = 'jealgo-v10';
+const CACHE = 'jealgo-v12';
 
 const CORE = [
   './', 'index.html', 'manifest.json', 'profil.png',
@@ -68,4 +68,46 @@ self.addEventListener('fetch', e => {
       caches.match(r).then(h => h || caches.match('index.html'))
     )
   );
+});
+
+// ── Signalements en attente : envoi différé, même si JeAlgo est fermé ──
+// (Background Sync : Chrome, Edge, Brave. Ailleurs, JeAlgo les envoie à sa prochaine ouverture.)
+function baseFile() {
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open('jealgo-signalements', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('file', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result);
+    r.onerror   = () => ko(r.error);
+  });
+}
+
+async function envoyerFile() {
+  const base = await baseFile();
+  const tous = await new Promise(ok => {
+    const q = base.transaction('file').objectStore('file').getAll();
+    q.onsuccess = () => ok(q.result);
+    q.onerror   = () => ok([]);
+  });
+  let echec = false;
+  for (const it of tous) {
+    const pris = await new Promise(ok => {
+      const t = base.transaction('file', 'readwrite'), st = t.objectStore('file'), g = st.get(it.id);
+      g.onsuccess = () => { if (g.result) st.delete(it.id); ok(!!g.result); };
+      g.onerror   = () => ok(false);
+    });
+    if (!pris) continue;
+    try {
+      await fetch(it.url, { method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ rapport: it.rapport }) });
+    } catch (_) {
+      echec = true;
+      await new Promise(ok => { const t = base.transaction('file', 'readwrite'); t.objectStore('file').put(it); t.oncomplete = ok; t.onerror = ok; });
+    }
+  }
+  base.close();
+  if (echec) throw new Error('hors ligne');   // le navigateur réessaiera plus tard
+}
+
+self.addEventListener('sync', e => {
+  if (e.tag === 'envoi-signalements') e.waitUntil(envoyerFile());
 });
