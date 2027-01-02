@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sombre"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La structure Si simple — Doc EVA</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('jealgo_theme')==='clair'?'clair':'sombre')}catch(e){}</script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script src="recherche.js"></script><script src="doc.js"></script></head><body>
+<div id="haut"><button id="burger" aria-label="Menu">☰</button><a class="logo" href="index.html" style="text-decoration:none">EVA <b>docs</b></a><span class="ver">v0.0.0-PreAlpha</span><span class="sp"></span>
+<button class="bouton-haut" id="btn-search" type="button">🔎 <span>Rechercher…</span> <kbd>Ctrl K</kbd></button>
+<button class="bouton-haut" id="btn-theme" type="button">☀ Clair</button><a class="bouton-haut" href="../index.html">← JeAlgo</a></div>
+<nav id="menu"><a class="accueil" href="index.html">🏠 Accueil</a><details open><summary>Les bases</summary><span class="bientot">01 · Qu&#x27;est-ce qu&#x27;un algorithme ?</span><span class="bientot">02 · Variable et constante</span><span class="bientot">03 · Déclarer variables et constantes</span><span class="bientot">04 · L&#x27;affectation</span><span class="bientot">05 · Écrire et Lire</span><span class="bientot">06 · Structure générale</span></details><details open><summary>Les expressions</summary><span class="bientot">07 · Les expressions arithmétiques</span><span class="bientot">08 · Les comparaisons</span><span class="bientot">09 · Les expressions logiques</span><span class="bientot">10 · Les commentaires</span></details><details open><summary>Les choix</summary><a href="11_si_simple.html" class="courant">11 · La structure Si simple</a><span class="bientot">12 · Si … Sinon</span><span class="bientot">13 · Si imbriqué</span><span class="bientot">14 · La structure Cas</span></details><details open><summary>Les boucles</summary><span class="bientot">15 · La boucle Pour</span><span class="bientot">16 · La boucle Tant que</span><span class="bientot">17 · La boucle Répéter … Jusqu’à</span></details><details open><summary>Tableaux et sous-programmes</summary><span class="bientot">18 · Les tableaux (1 dimension)</span><span class="bientot">19 · Les fonctions</span><span class="bientot">20 · Les procédures</span><span class="bientot">21 · Les tableaux à deux dimensions</span><span class="bientot">22 · La récursivité</span></details><details open><summary>Pour finir</summary><span class="bientot">23 · Le périmètre d&#x27;EVA</span></details></nav>
+<div id="page"><article><div class="fil">Les choix › 11</div><h1>La structure Si simple</h1><div class="video"><span class="ic">🎥</span><div><small>Le cours d'Hassan EL BAHI sur ce sujet · 8:42</small><a href="https://www.youtube.com/watch?v=6-vJ8lI0A9M&list=PLZpzLuUp9qXx-phfDlwd2dKFgooeg6nHM" target="_blank" rel="noopener">Algorithme #11 : Structure conditionnelle simple : Si ... Alors ... Fin Si</a><small>Le cours complet est la référence : cette page te montre comment l'écrire et l'exécuter dans EVA.</small></div></div><p>Jusqu&#x27;ici, tes programmes font <strong>toujours la même chose</strong> : ils lisent les lignes de haut en bas, une par une, sans jamais se poser de question. Dans cette page, ton programme apprend à <strong>décider</strong> : faire une action seulement quand c&#x27;est utile.</p><h2 id="le-probleme">Le problème<a class="ancre" href="#le-probleme">#</a></h2><div class="encadre probleme"><div class="titre">😤 Le cas qui coince</div><p>Tu écris le programme de la porte d&#x27;un cinéma, pour un film interdit aux moins de 18 ans. Il demande l&#x27;âge, puis il affiche « Vous êtes majeur, entrez ! ». Voici ce que donne ton programme quand <strong>un enfant de 10 ans</strong> se présente :</p><div class="bloc" data-fichier="11_si_simple_01.algo"><div class="barre"><span>Le programme sans décision</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> controle_age
+<span class="kw">variables</span>
+	age: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Quel âge avez-vous ?&quot;</span>)
+	<span class="fn">lire</span>(age)
+	<span class="fn">ecrire</span>(<span class="str">&quot;Vous avez&quot;</span>, age, <span class="str">&quot;ans : vous êtes majeur, entrez !&quot;</span>)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>10</code></div><pre>Quel âge avez-vous ? 
+Vous avez 10 ans : vous êtes majeur, entrez ! </pre></div></div><p>Catastrophe : l&#x27;enfant de 10 ans est déclaré majeur. Le programme a exécuté <strong>toutes</strong> ses lignes, sans réfléchir. Il lui manque la capacité de se demander : « l&#x27;âge est-il d&#x27;au moins 18 ans ? »</p></div><h2 id="la-solution">La solution<a class="ancre" href="#la-solution">#</a></h2><div class="encadre miracle"><div class="titre">🤩 La solution miracle</div><p>Le petit mot <strong>si</strong> donne cette capacité à ton programme. On écrit :</p><div class="bloc" data-fichier="11_si_simple_02.algo"><div class="barre"><span>La forme du si</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">si</span> condition <span class="kw">alors</span>
+	instructions
+<span class="kw">fin</span> <span class="kw">si</span></pre></div><p>Le programme lit la <strong>condition</strong>. Si elle est vraie, il exécute les instructions. Si elle est fausse, il les saute et continue après <code>fin si</code>. Voici le cinéma, corrigé, avec deux personnes différentes :</p><div class="bloc" data-fichier="11_si_simple_03.algo"><div class="barre"><span>Le cinéma qui réfléchit</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> controle_age
+<span class="kw">variables</span>
+	age: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Quel âge avez-vous ?&quot;</span>)
+	<span class="fn">lire</span>(age)
+	<span class="kw">si</span> age <span class="op">&gt;=</span> <span class="num">18</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Vous êtes majeur, entrez !&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Fin du contrôle.&quot;</span>)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>10</code></div><pre>Quel âge avez-vous ? 
+Fin du contrôle. </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>25</code></div><pre>Quel âge avez-vous ? 
+Vous êtes majeur, entrez ! 
+Fin du contrôle. </pre></div></div><p>L&#x27;enfant de 10 ans ne voit plus le message « majeur ». Remarque la dernière ligne : elle est <strong>après</strong> <code>fin si</code>, donc elle s&#x27;affiche dans tous les cas.</p></div><h2 id="lire-un-si-mot-par-mot">Lire un si, mot par mot<a class="ancre" href="#lire-un-si-mot-par-mot">#</a></h2><ul><li><code>si</code> : « à condition que ». C&#x27;est le début de la décision.</li><li>la <strong>condition</strong> : une question dont la réponse est <strong>vrai</strong> ou <strong>faux</strong> (on dit un <em>booléen</em>). Exemple : <code>age &gt;= 18</code>.</li><li><code>alors</code> : « dans ce cas ». Il est obligatoire.</li><li>les <strong>instructions</strong> : ce qui est exécuté si la condition est vraie. On les décale vers la droite avec la touche Tab (c&#x27;est l&#x27;<em>indentation</em>). EVA s&#x27;en moque, mais toi tu t&#x27;y retrouves beaucoup mieux.</li><li><code>fin si</code> : ferme la décision. Sans lui, EVA ne sait pas où s&#x27;arrête le si.</li></ul><h2 id="les-six-comparaisons">Les six comparaisons<a class="ancre" href="#les-six-comparaisons">#</a></h2><p>Une condition compare deux valeurs avec l&#x27;un de ces signes :</p><table><thead><tr><th>Signe</th><th>Se lit</th><th>Exemple</th><th>Vrai quand…</th></tr></thead><tbody><tr><td><code>=</code></td><td>égal à</td><td><code>age = 18</code></td><td>l&#x27;âge vaut exactement 18</td></tr><tr><td><code>&lt;&gt;</code></td><td>différent de</td><td><code>age &lt;&gt; 18</code></td><td>l&#x27;âge n&#x27;est pas 18</td></tr><tr><td><code>&lt;</code></td><td>plus petit que</td><td><code>age &lt; 18</code></td><td>l&#x27;âge est moins de 18</td></tr><tr><td><code>&gt;</code></td><td>plus grand que</td><td><code>age &gt; 18</code></td><td>l&#x27;âge est plus de 18</td></tr><tr><td><code>&lt;=</code></td><td>plus petit ou égal</td><td><code>age &lt;= 18</code></td><td>l&#x27;âge est 18 ou moins</td></tr><tr><td><code>&gt;=</code></td><td>plus grand ou égal</td><td><code>age &gt;= 18</code></td><td>l&#x27;âge est 18 ou plus</td></tr></tbody></table><div class="encadre attention"><div class="titre">⚠️ Attention</div><p>Pour <strong>comparer</strong>, on écrit un seul <code>=</code>. Pour <strong>ranger une valeur</strong> dans une variable, on écrit la flèche <code>←</code>. Ce sont deux choses différentes : <code>age ← 18</code> range 18, <code>age = 18</code> pose la question « l&#x27;âge vaut-il 18 ? ».</p></div><h2 id="exemples-complets">Exemples complets<a class="ancre" href="#exemples-complets">#</a></h2><h3 id="exemple-1-effacer-le-signe-moins">Exemple 1 : effacer le signe moins<a class="ancre" href="#exemple-1-effacer-le-signe-moins">#</a></h3><p>Un nombre négatif devient positif. S&#x27;il est déjà positif, on n&#x27;y touche pas.</p><div class="bloc" data-fichier="11_si_simple_04.algo"><div class="barre"><span>Valeur absolue</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> valeur_absolue
+<span class="kw">variables</span>
+	x: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Donnez un nombre :&quot;</span>)
+	<span class="fn">lire</span>(x)
+	<span class="kw">si</span> x <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">alors</span>
+		x <span class="op">←</span> <span class="op">-</span>x
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Sa valeur absolue est :&quot;</span>, x)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>-7</code></div><pre>Donnez un nombre : 
+Sa valeur absolue est : 7 </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>4</code></div><pre>Donnez un nombre : 
+Sa valeur absolue est : 4 </pre></div></div><h3 id="exemple-2-une-reduction">Exemple 2 : une réduction<a class="ancre" href="#exemple-2-une-reduction">#</a></h3><p>Le magasin offre 10 % de réduction dès 100 de dépense. Un prix peut avoir des virgules, donc on utilise le type <code>reel</code>.</p><div class="bloc" data-fichier="11_si_simple_05.algo"><div class="barre"><span>Réduction de 10 %</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> reduction
+<span class="kw">variables</span>
+	prix: <span class="type">reel</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Prix du panier :&quot;</span>)
+	<span class="fn">lire</span>(prix)
+	<span class="kw">si</span> prix <span class="op">&gt;=</span> <span class="num">100</span> <span class="kw">alors</span>
+		prix <span class="op">←</span> prix <span class="op">*</span> <span class="num">0.9</span>
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Vous payez :&quot;</span>, prix)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>150</code></div><pre>Prix du panier : 
+Vous payez : 135.0 </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>80</code></div><pre>Prix du panier : 
+Vous payez : 80.0 </pre></div></div><h3 id="exemple-3-deux-decisions-qui-se-suivent">Exemple 3 : deux décisions qui se suivent<a class="ancre" href="#exemple-3-deux-decisions-qui-se-suivent">#</a></h3><p>Deux <code>si</code> l&#x27;un après l&#x27;autre sont <strong>indépendants</strong> : EVA les examine tous les deux.</p><div class="bloc" data-fichier="11_si_simple_06.algo"><div class="barre"><span>Chaud ou froid ?</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> meteo
+<span class="kw">variables</span>
+	temperature: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Quelle température fait-il ?&quot;</span>)
+	<span class="fn">lire</span>(temperature)
+	<span class="kw">si</span> temperature <span class="op">&gt;</span> <span class="num">30</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Il fait chaud, bois de l&#x27;eau !&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="kw">si</span> temperature <span class="op">&lt;</span> <span class="num">10</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Il fait froid, prends un pull !&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Bonne journée.&quot;</span>)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>35</code></div><pre>Quelle température fait-il ? 
+Il fait chaud, bois de l&#x27;eau ! 
+Bonne journée. </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>5</code></div><pre>Quelle température fait-il ? 
+Il fait froid, prends un pull ! 
+Bonne journée. </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>20</code></div><pre>Quelle température fait-il ? 
+Bonne journée. </pre></div></div><p>Avec 20 degrés, aucune des deux conditions n&#x27;est vraie : seul « Bonne journée. » s&#x27;affiche. C&#x27;est normal.</p><h2 id="les-erreurs-classiques">Les erreurs classiques<a class="ancre" href="#les-erreurs-classiques">#</a></h2><p>Tu vas en faire, tout le monde en fait. Voici les quatre plus fréquentes, avec le <strong>vrai message</strong> que EVA affiche. ### J&#x27;ai oublié <code>fin si</code></p><div class="bloc" data-fichier="11_si_simple_07.algo"><div class="barre"><span>Il manque fin si</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> oubli
+<span class="kw">variables</span>
+	x: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">lire</span>(x)
+	<span class="kw">si</span> x <span class="op">&gt;</span> <span class="num">2</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Grand&quot;</span>)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 8 // At line 8
+GUIDE : Parseur → valeur : fin si : c&#x27;est ce qui était attendu.</pre></div></div><p>EVA te dit qu&#x27;il attendait <code>fin si</code> et ne l&#x27;a pas trouvé. Rappelle-toi : chaque <code>si</code> se ferme avec un <code>fin si</code>. ### J&#x27;ai oublié <code>alors</code></p><div class="bloc" data-fichier="11_si_simple_08.algo"><div class="barre"><span>Il manque alors</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> oubli_alors
+<span class="kw">variables</span>
+	x: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">lire</span>(x)
+	<span class="kw">si</span> x <span class="op">&gt;</span> <span class="num">2</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Grand&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 7 // At line 7
+GUIDE : Parseur → valeur : alors : c&#x27;est ce qui était attendu.</pre></div></div><h3 id="ma-condition-n-est-pas-une-question">Ma condition n&#x27;est pas une question<a class="ancre" href="#ma-condition-n-est-pas-une-question">#</a></h3><div class="bloc" data-fichier="11_si_simple_09.algo"><div class="barre"><span>Un nombre n&#x27;est pas une condition</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> mauvaise_condition
+<span class="kw">variables</span>
+	x: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">lire</span>(x)
+	<span class="kw">si</span> x <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Grand&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 6 // At line 6
+GUIDE : Analyseur_semantique → Une condition doit toujours produire un booleen</pre></div></div><p><code>x</code> est un nombre, pas une question : on ne peut pas répondre « vrai » ou « faux » à un nombre. Il faut comparer : <code>x &gt; 2</code>, <code>x = 0</code>… ### J&#x27;ai écrit <code>==</code> au lieu de <code>=</code></p><div class="bloc" data-fichier="11_si_simple_10.algo"><div class="barre"><span>Un seul signe égal</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> double_egal
+<span class="kw">variables</span>
+	x: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">lire</span>(x)
+	<span class="kw">si</span> x <span class="op">=</span><span class="op">=</span> <span class="num">2</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;C&#x27;est deux&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 6 // At line 6
+GUIDE : Parseur → Expression inattendue : token &#x27;operateurs_comparaison&#x27; (=)</pre></div></div><p>Dans d&#x27;autres langages on écrit <code>==</code>. Ici, pour comparer, un seul <code>=</code> suffit.</p><h2 id="a-retenir">À retenir<a class="ancre" href="#a-retenir">#</a></h2><ul><li><code>si condition alors … fin si</code> : les instructions ne s&#x27;exécutent que si la condition est vraie.</li><li>Une condition se termine toujours par <strong>vrai</strong> ou <strong>faux</strong>.</li><li>On compare avec <code>=</code>  <code>&lt;&gt;</code>  <code>&lt;</code>  <code>&gt;</code>  <code>&lt;=</code>  <code>&gt;=</code>. Le signe <code>←</code> sert à ranger une valeur, pas à comparer.</li><li>Ce qui est <strong>après</strong> <code>fin si</code> s&#x27;exécute dans tous les cas.</li><li>Un <code>si</code> sans <code>sinon</code> ne fait rien quand la condition est fausse. Pour agir aussi dans ce cas, la page suivante te présente <code>sinon</code>.</li></ul><h2 id="exercices-corriges">Exercices corrigés<a class="ancre" href="#exercices-corriges">#</a></h2><div class="exo"><div class="titre"><span class="num">1</span>Un nombre positif</div><p>Demande un nombre entier. S&#x27;il est strictement positif, affiche « Ce nombre est positif ».</p><details class="correction"><summary>👀 Voir la correction</summary><div class="bloc" data-fichier="11_si_simple_11.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> positif
+<span class="kw">variables</span>
+	n: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Donnez un nombre :&quot;</span>)
+	<span class="fn">lire</span>(n)
+	<span class="kw">si</span> n <span class="op">&gt;</span> <span class="num">0</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;Ce nombre est positif&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>8</code></div><pre>Donnez un nombre : 
+Ce nombre est positif </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>-3</code></div><pre>Donnez un nombre : </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">2</span>Pair ou impair</div><p>Demande un nombre entier. S&#x27;il est pair, affiche « pair ». Aide : un nombre est pair quand le reste de sa division par 2 est nul, et le reste se calcule avec <code>mod</code> (par exemple <code>9 mod 2</code> vaut 1).</p><details class="correction"><summary>👀 Voir la correction</summary><div class="bloc" data-fichier="11_si_simple_12.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> parite
+<span class="kw">variables</span>
+	n: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Donnez un nombre :&quot;</span>)
+	<span class="fn">lire</span>(n)
+	<span class="kw">si</span> n <span class="kw">mod</span> <span class="num">2</span> <span class="op">=</span> <span class="num">0</span> <span class="kw">alors</span>
+		<span class="fn">ecrire</span>(<span class="str">&quot;pair&quot;</span>)
+	<span class="kw">fin</span> <span class="kw">si</span>
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>8</code></div><pre>Donnez un nombre : 
+pair </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>7</code></div><pre>Donnez un nombre : </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">3</span>La remise de la rentrée</div><p>Un cahier coûte 50 francs. À partir de 10 cahiers achetés, on déduit 100 francs du total. Demande le nombre de cahiers et affiche le total à payer.</p><details class="correction"><summary>👀 Voir la correction</summary><div class="bloc" data-fichier="11_si_simple_13.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> cahiers
+<span class="kw">variables</span>
+	nombre, total: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Combien de cahiers ?&quot;</span>)
+	<span class="fn">lire</span>(nombre)
+	total <span class="op">←</span> nombre <span class="op">*</span> <span class="num">50</span>
+	<span class="kw">si</span> nombre <span class="op">&gt;=</span> <span class="num">10</span> <span class="kw">alors</span>
+		total <span class="op">←</span> total <span class="op">-</span> <span class="num">100</span>
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Total à payer :&quot;</span>, total)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>12</code></div><pre>Combien de cahiers ? 
+Total à payer : 500 </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>4</code></div><pre>Combien de cahiers ? 
+Total à payer : 200 </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">4</span>Ranger deux nombres</div><p>Demande deux nombres et affiche-les toujours <strong>du plus petit au plus grand</strong>. Aide : si le premier est plus grand que le second, il faut les échanger, et pour échanger il faut une 3e variable qui garde une valeur le temps du transfert (comme un troisième verre pour échanger deux boissons).</p><details class="correction"><summary>👀 Voir la correction</summary><div class="bloc" data-fichier="11_si_simple_14.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> ranger
+<span class="kw">variables</span>
+	x, y, temp: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Donnez deux nombres :&quot;</span>)
+	<span class="fn">lire</span>(x, y)
+	<span class="kw">si</span> x <span class="op">&gt;</span> y <span class="kw">alors</span>
+		temp <span class="op">←</span> x
+		x <span class="op">←</span> y
+		y <span class="op">←</span> temp
+	<span class="kw">fin</span> <span class="kw">si</span>
+	<span class="fn">ecrire</span>(x, y)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>9   4</code></div><pre>Donnez deux nombres : 
+4 9 </pre></div><div class="sortie"><div class="tete">✅ Résultat</div><div class="tape">⌨ Tu tapes : <code>2   7</code></div><pre>Donnez deux nombres : 
+2 7 </pre></div></div></details></div><h2 id="a-toi-de-jouer">À toi de jouer<a class="ancre" href="#a-toi-de-jouer">#</a></h2><p>Ces trois exercices n&#x27;ont pas de correction : essaie, puis exécute ton programme dans JeAlgo pour vérifier.</p><div class="exo libre"><div class="titre"><span class="num">1</span>Un nombre négatif</div><p>Demande un nombre. S&#x27;il est strictement négatif, affiche « négatif ».</p></div><div class="exo libre"><div class="titre"><span class="num">2</span>Le multiple de 5</div><p>Demande un nombre entier et affiche « multiple de 5 » quand il se divise par 5 sans reste.</p></div><div class="exo libre"><div class="titre"><span class="num">3</span>Le retard</div><p>Demande l&#x27;heure d&#x27;arrivée (un nombre entier, de 0 à 23). Si elle est strictement supérieure à 8, affiche « Vous êtes en retard ». Dans <strong>tous</strong> les cas, affiche ensuite « Bonne journée ».</p></div><div class="pn"><span class="prec"><small>← Précédent</small>Les commentaires (bientôt)</span><span class="suiv"><small>Suivant →</small>Si … Sinon (bientôt)</span></div><div class="pied"><span>Dernière mise à jour : 2 janvier 2027 · EVA v0.0.0-PreAlpha</span><a href="https://github.com/sasoricfa7-coder/Jealgo/issues" target="_blank" rel="noopener">✏️ Signaler une erreur sur cette page</a></div></article><aside id="toc"><b>Sur cette page</b><a href="#le-probleme">Le problème</a><a href="#la-solution">La solution</a><a href="#lire-un-si-mot-par-mot">Lire un si, mot par mot</a><a href="#les-six-comparaisons">Les six comparaisons</a><a href="#exemples-complets">Exemples complets</a><a href="#les-erreurs-classiques">Les erreurs classiques</a><a href="#a-retenir">À retenir</a><a href="#exercices-corriges">Exercices corrigés</a><a href="#a-toi-de-jouer">À toi de jouer</a></aside></div>
+<div id="recherche"><div class="boite"><input id="champ" placeholder="Rechercher dans la documentation…" autocomplete="off"><div id="resultats"></div></div></div>
+</body></html>
