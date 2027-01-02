@@ -393,8 +393,8 @@ window.inserer = function(texte, estPaire) {
     nouveau = txt.slice(0,s) + texte + txt.slice(e2);
     curseur = s + texte.length;
   }
-  sauverHist();
   editeur.value = nouveau;
+  sauverHist();
   editeur.setSelectionRange(curseur, curseur);
   editeur.focus();
   majTout();
@@ -438,6 +438,26 @@ editeur.addEventListener('keydown', e => {
     inserer(e.key, true);
     return;
   }
+});
+
+// ── RETOUR À LA LIGNE : on garde la tabulation de la ligne courante ──
+editeur.addEventListener('beforeinput', e => {
+  if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+  if (estVerrouille()) return;
+  e.preventDefault();
+  const s   = editeur.selectionStart;
+  const e2  = editeur.selectionEnd;
+  const txt = editeur.value;
+  const debutLigne = txt.lastIndexOf('\n', s - 1) + 1;
+  const indent = (txt.slice(debutLigne, s).match(/^[ \t]*/) || [''])[0];
+  const ins = '\n' + indent;
+  editeur.value = txt.slice(0, s) + ins + txt.slice(e2);
+  editeur.setSelectionRange(s + ins.length, s + ins.length);
+  sauverHist();
+  majTout();
+  suggInner.innerHTML = '';
+  suggScroll.classList.remove('visible');
+  suggActifs = [];
 });
 
 // ── GESTION TEXTE ──
@@ -495,24 +515,40 @@ function majStatut() {
 }
 
 // ── UNDO / REDO ──
+// L'historique garde des instantanés du texte : le dernier est toujours l'état affiché.
+// Le curseur est replacé juste après la zone modifiée.
+function posApresChangement(avant, apres) {
+  let fin = 0;
+  const max = Math.min(avant.length, apres.length);
+  while (fin < max && avant[avant.length - 1 - fin] === apres[apres.length - 1 - fin]) fin++;
+  let deb = 0;
+  while (deb < max - fin && avant[deb] === apres[deb]) deb++;
+  return Math.max(deb, apres.length - fin);
+}
+
+function appliquerInstantane(texte) {
+  const avant = editeur.value;
+  ignoreChange = true;
+  editeur.value = texte;
+  ignoreChange = false;
+  const p = posApresChangement(avant, texte);
+  editeur.setSelectionRange(p, p);
+  majTout();
+}
+
 window.undo = function() {
   if (estVerrouille()) { avertirVerrou(); return; }
-  if (!historique.length) return;
-  futur.push(editeur.value);
-  ignoreChange = true;
-  editeur.value = historique.pop();
-  ignoreChange = false;
-  majTout();
+  if (historique.length < 2) return;
+  futur.push(historique.pop());
+  appliquerInstantane(historique[historique.length - 1]);
 };
 
 window.redo = function() {
   if (estVerrouille()) { avertirVerrou(); return; }
   if (!futur.length) return;
-  historique.push(editeur.value);
-  ignoreChange = true;
-  editeur.value = futur.pop();
-  ignoreChange = false;
-  majTout();
+  const t = futur.pop();
+  historique.push(t);
+  appliquerInstantane(t);
 };
 
 // ── EXÉCUTER ──
@@ -633,6 +669,7 @@ function completer(mot) {
   ignoreChange  = true;
   editeur.value = editeur.value.slice(0,debut) + mot + editeur.value.slice(pos);
   ignoreChange  = false;
+  sauverHist();
   editeur.setSelectionRange(debut + mot.length, debut + mot.length);
   editeur.focus();
   suggInner.innerHTML = '';
@@ -651,6 +688,7 @@ function completerTemplate(texte, offset) {
   ignoreChange  = true;
   editeur.value = editeur.value.slice(0,debut) + texte + editeur.value.slice(pos);
   ignoreChange  = false;
+  sauverHist();
   const nc = debut + texte.length - offset;
   editeur.setSelectionRange(nc, nc);
   editeur.focus();
@@ -947,7 +985,7 @@ async function ouvrirFichier(nom) {
   editeur.value = contenu;
   titreFichier  = nom;
   cheminFichier = nom;
-  historique = []; futur = [];
+  historique = [editeur.value]; futur = [];
   await chargerModule(getExtension(nom));
   majTout();
   majPanneauFichiers();
@@ -1030,7 +1068,7 @@ function ouvrirPopupNouveau(estSauvegarde, prefixe = '') {
       }
       editeur.readOnly = false;
       editeur.value = '';
-      historique = []; futur = [];
+      historique = [editeur.value]; futur = [];
     }
     localStorage.setItem('jealgo_' + nom, editeur.value);
     const liste = getListe();
@@ -1060,7 +1098,7 @@ importInput.addEventListener('change', async e => {
     const nom = file.name;
     titreFichier  = nom;
     cheminFichier = nom;
-    historique = []; futur = [];
+    historique = [editeur.value]; futur = [];
     await chargerModule(getExtension(nom));
     sauverFichierSilencieux(nom);
     majTout();
@@ -1244,5 +1282,12 @@ document.getElementById('nouveau-input').addEventListener('keydown', e => {
 
 // ── INIT ──
 await restaurerBrouillon();
+historique = [editeur.value]; futur = [];
 majTout();
 majPanneauFichiers();
+
+// Arrivée depuis la documentation (bouton « ▶ Exécuter ») : le programme se lance tout seul
+if (localStorage.getItem('jealgo_autoexec') === '1') {
+  localStorage.removeItem('jealgo_autoexec');
+  executer();
+}

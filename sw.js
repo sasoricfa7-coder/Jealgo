@@ -3,7 +3,7 @@
 // Logiciel libre : redistribuable et modifiable selon la GNU Affero General
 // Public License version 3, ou (à votre choix) toute version ultérieure. Voir LICENSE.
 
-const CACHE = 'jealgo-v13';
+const CACHE = 'jealgo-v14';
 
 const CORE = [
   './', 'index.html', 'manifest.json', 'profil.png',

@@ -50,7 +50,7 @@
           /* 3. écrire l'exemple comme fichier JeAlgo et en faire le brouillon */
           if(!ecrire(PREF+nom,code))throw new Error('stockage');
           var liste=getListe();if(liste.indexOf(nom)===-1){liste.push(nom);ecrire(PREF+'liste',JSON.stringify(liste));}
-          ecrire(PREF+'brouillon_texte',code);ecrire(PREF+'brouillon_titre',nom);ecrire(PREF+'brouillon_chemin',nom);
+          ecrire(PREF+'autoexec','1');ecrire(PREF+'brouillon_texte',code);ecrire(PREF+'brouillon_titre',nom);ecrire(PREF+'brouillon_chemin',nom);
           window.location.href='../index.html';
         }catch(e){
           alert("Impossible d'ouvrir JeAlgo automatiquement.\nUtilise le bouton « Copier », puis colle le code dans JeAlgo.\n\nCannot open JeAlgo automatically.\nUse the « Copier » button, then paste the code into JeAlgo.");

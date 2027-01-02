@@ -140,3 +140,11 @@ details.correction>summary{cursor:pointer;color:var(--accent);font-weight:700}
 .bv .typ{font-size:12px;color:var(--txt-2);margin-top:4px}
 .bv.const .etiq{background:#c9a227}.bv.const .corps{border:3px dashed #c9a227;border-top:0}
 ol{padding-left:1.4em}
+
+/* zoom fort : l'en-tête et le menu défilent au lieu de cacher des éléments */
+#haut{overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin}
+#haut>*{flex:none}
+#menu{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:120px}
+article table{display:block;overflow-x:auto}
+@media(max-width:600px){.bouton-haut{padding:6px 9px;font-size:13px}#haut{gap:6px;padding:0 8px}}
+.hassan .titre{font-weight:800;color:var(--titre);margin:10px 0 2px}
