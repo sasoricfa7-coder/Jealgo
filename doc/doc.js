@@ -58,6 +58,32 @@
       });
     });
 
+
+    /* signaler une erreur : même système que JeAlgo (même adresse, même file d'attente hors ligne) */
+    var ENDPOINT='https://script.google.com/macros/s/AKfycbzExZaf1tNxDc3M4SpOhYk63hMwoWod63VETHJtls2GjdWoAux7v8uSVVkwoizps-zdMQ/exec';
+    var sig=document.getElementById('signal'),sigT=document.getElementById('signal-texte');
+    function rapportDoc(){
+      return ['### Signalement de la DOCUMENTATION EVA','### Description',(sigT.value.trim()||'(non précisée)'),'','### Contexte',
+        '- Doc EVA : v0.0.0-PreAlpha','- Page : '+document.title+' ('+location.pathname+')','- Navigateur : '+navigator.userAgent,'- Écran : '+innerWidth+'x'+innerHeight].join('\n');
+    }
+    function baseFile(){return new Promise(function(ok,ko){var r=indexedDB.open('jealgo-signalements',1);r.onupgradeneeded=function(){r.result.createObjectStore('file',{keyPath:'id'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ko(r.error);};});}
+    function mettreEnFile(rapport){
+      return baseFile().then(function(base){
+        return new Promise(function(ok,ko){var t=base.transaction('file','readwrite');t.objectStore('file').put({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),url:ENDPOINT,rapport:rapport});t.oncomplete=function(){base.close();ok();};t.onerror=function(){ko(t.error);};});
+      }).then(function(){return navigator.serviceWorker.ready.then(function(reg){if('sync' in reg)return reg.sync.register('envoi-signalements');}).catch(function(){});});
+    }
+    document.querySelectorAll('.lien-signaler').forEach(function(b){b.addEventListener('click',function(){sig.classList.add('ouvert');setTimeout(function(){sigT.focus();},50);});});
+    document.getElementById('signal-annuler').addEventListener('click',function(){sig.classList.remove('ouvert');});
+    sig.addEventListener('click',function(e){if(e.target===sig)sig.classList.remove('ouvert');});
+    document.getElementById('signal-copier').addEventListener('click',function(){var t=rapportDoc(),b=this;var f=function(){var o=b.textContent;b.textContent='✓ Copié';setTimeout(function(){b.textContent=o;},1400);};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(f,function(){repli(t,f);});else repli(t,f);});
+    document.getElementById('signal-envoyer').addEventListener('click',function(){
+      var b=this,rapport=rapportDoc();b.disabled=true;b.textContent='⏳ Envoi…';
+      var fin=function(msg){b.disabled=false;b.textContent='📨 Envoyer';sigT.value='';sig.classList.remove('ouvert');alert(msg);};
+      var enFile=function(){mettreEnFile(rapport).then(function(){fin('📨 Pas de connexion : signalement gardé, il partira dès que le navigateur sera en ligne.\n// No connection: report kept, it will be sent when the browser is online.');},function(){b.disabled=false;b.textContent='📨 Envoyer';alert("Envoi et sauvegarde impossibles. Utilise « Copier le rapport ».\n// Sending and saving failed. Use « Copier le rapport ».");});};
+      if(!navigator.onLine){enFile();return;}
+      fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({rapport:rapport})}).then(function(){fin('✅ Signalement envoyé, merci !\n// Report sent, thank you!');},enFile);
+    });
+
     /* recherche */
     var rech=document.getElementById('recherche'),inp=document.getElementById('champ'),res=document.getElementById('resultats'),sel=-1;
     function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
@@ -94,7 +120,7 @@
     document.getElementById('btn-search').addEventListener('click',ouvrir);
     document.addEventListener('keydown',function(e){
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ouvrir();}
-      else if(e.key==='Escape')fermer();
+      else if(e.key==='Escape'){fermer();sig.classList.remove('ouvert');}
       else if(e.key==='/'&&!/input|textarea/i.test((document.activeElement||{}).tagName||'')){e.preventDefault();ouvrir();}
     });
   });

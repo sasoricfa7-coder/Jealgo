@@ -1,5 +1,0 @@
-  'doc/11_si_simple.html',
-  'doc/doc.js',
-  'doc/index.html',
-  'doc/recherche.js',
-  'doc/style.css'

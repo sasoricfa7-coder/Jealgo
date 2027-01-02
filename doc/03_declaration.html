@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sombre"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déclarer variables et constantes — Doc EVA</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('jealgo_theme')==='clair'?'clair':'sombre')}catch(e){}</script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script src="recherche.js"></script><script src="doc.js"></script></head><body>
+<div id="haut"><button id="burger" aria-label="Menu">☰</button><a class="logo" href="index.html" style="text-decoration:none">EVA <b>docs</b></a><span class="ver">v0.0.0-PreAlpha</span><span class="sp"></span>
+<button class="bouton-haut" id="btn-search" type="button">🔎 <span>Rechercher…</span> <kbd>Ctrl K</kbd></button>
+<button class="bouton-haut" id="btn-theme" type="button">☀ Clair</button><a class="bouton-haut" href="../index.html">← JeAlgo</a></div>
+<nav id="menu"><a class="accueil" href="index.html">🏠 Accueil</a><details open><summary>Les bases</summary><a href="01_algorithme.html">01 · Qu&#x27;est-ce qu&#x27;un algorithme ?</a><a href="02_variable_constante.html">02 · Variable et constante</a><a href="03_declaration.html" class="courant">03 · Déclarer variables et constantes</a><span class="bientot">04 · L&#x27;affectation</span><span class="bientot">05 · Écrire et Lire</span><span class="bientot">06 · Structure générale</span></details><details open><summary>Les expressions</summary><span class="bientot">07 · Les expressions arithmétiques</span><span class="bientot">08 · Les comparaisons</span><span class="bientot">09 · Les expressions logiques</span><span class="bientot">10 · Les commentaires</span></details><details open><summary>Les choix</summary><a href="11_si_simple.html">11 · La structure Si simple</a><span class="bientot">12 · Si … Sinon</span><span class="bientot">13 · Si imbriqué</span><span class="bientot">14 · La structure Cas</span></details><details open><summary>Les boucles</summary><span class="bientot">15 · La boucle Pour</span><span class="bientot">16 · La boucle Tant que</span><span class="bientot">17 · La boucle Répéter … Jusqu’à</span></details><details open><summary>Tableaux et sous-programmes</summary><span class="bientot">18 · Les tableaux (1 dimension)</span><span class="bientot">19 · Les fonctions</span><span class="bientot">20 · Les procédures</span><span class="bientot">21 · Les tableaux à deux dimensions</span><span class="bientot">22 · La récursivité</span></details><details open><summary>Pour finir</summary><span class="bientot">23 · Le périmètre d&#x27;EVA</span></details></nav>
+<div id="page"><article><div class="fil">Les bases › 03</div><h1>Déclarer variables et constantes</h1><div class="video"><span class="ic">🎥</span><div><small>Le cours d'Hassan EL BAHI sur ce sujet · 7:51</small><a href="https://www.youtube.com/watch?v=Imjce0MKqYQ&list=PLZpzLuUp9qXx-phfDlwd2dKFgooeg6nHM" target="_blank" rel="noopener">Algorithme #3 : Déclaration des variables et des constantes</a><small>Le cours complet est la référence : cette page te montre comment l'écrire et l'exécuter dans EVA.</small></div></div><p>Tu sais maintenant qu&#x27;une variable est une boîte étiquetée. Dans cette page, tu apprends à <strong>fabriquer</strong> ces boîtes : c&#x27;est ce qu&#x27;on appelle <strong>déclarer</strong>.</p><h2 id="le-cas-qui-coince">Le cas qui coince<a class="ancre" href="#le-cas-qui-coince">#</a></h2><div class="encadre probleme"><div class="titre">😤 Le cas qui coince</div><p>Awa veut ranger sa taille dans une boîte appelée <code>taille</code>, puis l&#x27;afficher. Elle écrit directement :</p><div class="bloc" data-fichier="03_declaration_01.algo"><div class="barre"><span>Ranger dans une boîte qui n&#x27;existe pas</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> ma_taille
+<span class="kw">debut</span>
+	taille <span class="op">←</span> <span class="num">2</span>
+	<span class="fn">ecrire</span>(taille)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 3 // At line 3
+GUIDE : Analyseur_semantique → Le symbole &#x27;taille&#x27; n&#x27;est pas déclaré 🚫</pre></div></div><p>EVA refuse : « Le symbole &#x27;taille&#x27; n&#x27;est pas déclaré. » C&#x27;est comme si tu essayais de ranger ton cahier dans un casier… que l&#x27;école n&#x27;a jamais installé. Avant de ranger quelque chose, il faut <strong>d&#x27;abord demander le casier</strong> et <strong>coller l&#x27;étiquette</strong> dessus.</p></div><h2 id="la-solution-miracle">La solution miracle<a class="ancre" href="#la-solution-miracle">#</a></h2><div class="encadre miracle"><div class="titre">🤩 La solution miracle</div><p><strong>Déclarer</strong>, c&#x27;est demander à EVA de préparer une boîte : on lui donne son <strong>nom</strong> et son <strong>type</strong>, avant de commencer le programme. On le fait <strong>avant</strong> <code>debut</code>, dans un bloc appelé <code>variables</code> :</p><div class="bloc" data-fichier="03_declaration_02.algo"><div class="barre"><span>La forme d&#x27;une déclaration</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">variables</span>
+	nom_de_la_boite: type</pre></div><p>Voici le programme d&#x27;Awa, corrigé :</p><div class="bloc" data-fichier="03_declaration_03.algo"><div class="barre"><span>Ma taille, déclarée</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> ma_taille
+<span class="kw">variables</span>
+	taille: <span class="type">reel</span>
+<span class="kw">debut</span>
+	taille <span class="op">←</span> <span class="num">1.6</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Ma taille est&quot;</span>, taille)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>Ma taille est 1.6 </pre></div></div></div><h2 id="ou-placer-les-declarations">Où placer les déclarations<a class="ancre" href="#ou-placer-les-declarations">#</a></h2><p>Un algorithme EVA s&#x27;écrit toujours dans cet ordre :</p><div class="bloc" data-fichier="03_declaration_04.algo"><div class="barre"><span>Le plan d&#x27;un algorithme</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> nom
+<span class="kw">constantes</span>
+	... les boîtes scellées ...
+<span class="kw">variables</span>
+	... les boîtes qui changent ...
+<span class="kw">debut</span>
+	... les instructions ...
+<span class="kw">fin</span></pre></div><p>Règles à retenir :</p><ul><li>Les déclarations se placent <strong>avant</strong> <code>debut</code>.</li><li>Les blocs <code>constantes</code> et <code>variables</code> peuvent être dans l&#x27;ordre que tu veux, mais chacun <strong>une seule fois</strong>. Tu peux aussi n&#x27;en mettre aucun si tu n&#x27;en as pas besoin.</li><li><strong>Pas de deux-points</strong> après le mot <code>variables</code> ni après <code>constantes</code>.</li></ul><h2 id="les-variables-nom-type">Les variables : <code>nom: type</code><a class="ancre" href="#les-variables-nom-type">#</a></h2><p>On écrit le <strong>nom</strong> de la boîte, deux-points, puis son <strong>type</strong>. Une boîte par ligne :</p><div class="bloc" data-fichier="03_declaration_05.algo"><div class="barre"><span>Toute une fiche d&#x27;élève</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> fiche_eleve
+<span class="kw">variables</span>
+	prenom: <span class="type">chaine</span>
+	age: <span class="type">entier</span>
+	moyenne: <span class="type">reel</span>
+	admis: <span class="type">booleen</span>
+<span class="kw">debut</span>
+	prenom <span class="op">←</span> <span class="str">&quot;Awa&quot;</span>
+	age <span class="op">←</span> <span class="num">16</span>
+	moyenne <span class="op">←</span> <span class="num">13.5</span>
+	admis <span class="op">←</span> <span class="num">vrai</span>
+	<span class="fn">ecrire</span>(prenom, age, moyenne, admis)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>Awa 16 13.5 VRAI </pre></div></div><p>Deux choses à remarquer : les <strong>textes</strong> sont entre guillemets (<code>&quot;Awa&quot;</code>), et le booléen <code>vrai</code> est affiché en majuscules (<code>VRAI</code>) par EVA.</p><h3 id="plusieurs-boites-du-meme-type-d-un-coup">Plusieurs boîtes du même type d&#x27;un coup<a class="ancre" href="#plusieurs-boites-du-meme-type-d-un-coup">#</a></h3><p>Si plusieurs boîtes ont le même type, tu les écris sur une seule ligne, séparées par des virgules :</p><div class="bloc" data-fichier="03_declaration_06.algo"><div class="barre"><span>Trois boîtes du même type</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> trois_notes
+<span class="kw">variables</span>
+	note1, note2, note3: <span class="type">entier</span>
+<span class="kw">debut</span>
+	note1 <span class="op">←</span> <span class="num">12</span>
+	note2 <span class="op">←</span> <span class="num">15</span>
+	note3 <span class="op">←</span> <span class="num">9</span>
+	<span class="fn">ecrire</span>(note1 <span class="op">+</span> note2 <span class="op">+</span> note3)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>36 </pre></div></div><h2 id="les-constantes-nom-valeur">Les constantes : <code>NOM ← valeur</code><a class="ancre" href="#les-constantes-nom-valeur">#</a></h2><p>Pour une constante, on écrit son nom, la flèche <code>←</code>, et <strong>la valeur</strong> directement. Pas besoin d&#x27;écrire le type : EVA le <strong>devine</strong> (un nombre sans virgule est un <code>entier</code>, avec un point c&#x27;est un <code>reel</code>, un texte entre guillemets est une <code>chaine</code>).</p><div class="bloc" data-fichier="03_declaration_07.algo"><div class="barre"><span>Deux constantes</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> boutique_rentree
+<span class="kw">constantes</span>
+	ECOLE <span class="op">←</span> <span class="str">&quot;Lycée Moderne&quot;</span>
+	PRIX_CAHIER <span class="op">←</span> <span class="num">50</span>
+<span class="kw">variables</span>
+	nombre: <span class="type">entier</span>
+<span class="kw">debut</span>
+	nombre <span class="op">←</span> <span class="num">4</span>
+	<span class="fn">ecrire</span>(ECOLE)
+	<span class="fn">ecrire</span>(<span class="str">&quot;Total :&quot;</span>, nombre <span class="op">*</span> PRIX_CAHIER)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>Lycée Moderne 
+Total : 200 </pre></div></div><div class="encadre attention"><div class="titre">⚠️ Attention</div><p>La valeur d&#x27;une constante doit être <strong>écrite directement</strong> (<code>500</code>, <code>&quot;texte&quot;</code>…). Tu ne peux pas la calculer à partir d&#x27;une variable.</p></div><h2 id="comment-bien-nommer-une-boite">Comment bien nommer une boîte<a class="ancre" href="#comment-bien-nommer-une-boite">#</a></h2><table><thead><tr><th>Règle</th><th>Bon exemple</th><th>À éviter</th></tr></thead><tbody><tr><td>Lettres, chiffres et <code>_</code> (tiret bas)</td><td><code>note_finale</code></td><td><code>note finale</code> (espace)</td></tr><tr><td>Ne commence pas par un chiffre</td><td><code>note1</code></td><td><code>1note</code></td></tr><tr><td>Dit ce que contient la boîte</td><td><code>age</code>, <code>prix_total</code></td><td><code>x</code>, <code>truc</code></td></tr><tr><td>Pas d&#x27;accent dans un nom (plus sûr)</td><td><code>eleve</code></td><td><code>élève</code></td></tr><tr><td>Différent du nom de l&#x27;algorithme</td><td>algorithme <code>fiche</code>, variable <code>age</code></td><td>algorithme <code>age</code>, variable <code>age</code></td></tr></tbody></table><h2 id="les-erreurs-classiques">Les erreurs classiques<a class="ancre" href="#les-erreurs-classiques">#</a></h2><h3 id="la-boite-jamais-utilisee">La boîte jamais utilisée<a class="ancre" href="#la-boite-jamais-utilisee">#</a></h3><div class="bloc" data-fichier="03_declaration_08.algo"><div class="barre"><span>Un casier demandé, jamais rempli, jamais lu</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> inutile
+<span class="kw">variables</span>
+	age: <span class="type">entier</span>
+<span class="kw">debut</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Bonjour&quot;</span>)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 3 // At line 3
+GUIDE : Analyseur_semantique → La variable  &#x27;age&#x27; est déclaré mais jamais utilisé 🚫</pre></div></div><p>EVA est très strict : il refuse une boîte <strong>déclarée mais jamais utilisée</strong> (« La variable &#x27;age&#x27; est déclaré mais jamais utilisé »). Pourquoi garder un casier vide dont personne ne se sert ? C&#x27;est de la place perdue. ### Le mauvais type</p><div class="bloc" data-fichier="03_declaration_09.algo"><div class="barre"><span>Un nombre à virgule dans une boîte « entier »</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> mauvais_type
+<span class="kw">variables</span>
+	n: <span class="type">entier</span>
+<span class="kw">debut</span>
+	n <span class="op">←</span> <span class="num">2.5</span>
+	<span class="fn">ecrire</span>(n)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 5 // At line 5
+GUIDE : Analyseur_semantique → Type incompatible : impossible d&#x27;affecter un &#x27;reel&#x27; à une variable de type &#x27;entier&#x27;.</pre></div></div><p>EVA répond : « Type incompatible : impossible d&#x27;affecter un &#x27;reel&#x27; à une variable de type &#x27;entier&#x27;. » C&#x27;est comme mettre une girafe dans une boîte à œufs : le type décide de ce que la boîte accepte. Ici il fallait <code>reel</code>. ### Les deux-points après <code>variables</code></p><div class="bloc" data-fichier="03_declaration_10.algo"><div class="barre"><span>Un deux-points de trop</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> deux_points
+<span class="kw">variables</span>:
+	age: <span class="type">entier</span>
+<span class="kw">debut</span>
+	age <span class="op">←</span> <span class="num">3</span>
+	<span class="fn">ecrire</span>(age)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 2 // At line 2
+GUIDE : Parseur → Un bloc &#x27;variable&#x27; doit contenir au moins une déclaration 🚫</pre></div></div><h3 id="le-meme-nom-que-l-algorithme">Le même nom que l&#x27;algorithme<a class="ancre" href="#le-meme-nom-que-l-algorithme">#</a></h3><div class="bloc" data-fichier="03_declaration_11.algo"><div class="barre"><span>La variable a le nom de l&#x27;algorithme</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> age
+<span class="kw">variables</span>
+	age: <span class="type">entier</span>
+<span class="kw">debut</span>
+	age <span class="op">←</span> <span class="num">3</span>
+	<span class="fn">ecrire</span>(age)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 3 // At line 3
+GUIDE : Analyseur_semantique → Le symbole global &#x27;age&#x27; est déjà déclaré 🚫 : NB: aucune donnée ne doit avoir le nom de votre algorithme.</pre></div></div><p>Le nom de l&#x27;algorithme occupe déjà ce nom : « Le symbole global &#x27;age&#x27; est déjà déclaré ». Change l&#x27;un des deux. ### Une constante calculée</p><div class="bloc" data-fichier="03_declaration_12.algo"><div class="barre"><span>Une constante ne se calcule pas avec une variable</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> constante_calculee
+<span class="kw">constantes</span>
+	Z <span class="op">←</span> x
+<span class="kw">variables</span>
+	x: <span class="type">entier</span>
+<span class="kw">debut</span>
+	x <span class="op">←</span> <span class="num">3</span>
+	<span class="fn">ecrire</span>(Z)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 3 // At line 3
+GUIDE : Analyseur_semantique → La constante &#x27;z&#x27; doit être initialisée par une valeur littérale directe, pas par une autre constante ou variable.</pre></div></div><h2 id="a-retenir">À retenir<a class="ancre" href="#a-retenir">#</a></h2><ul><li><strong>Déclarer</strong>, c&#x27;est préparer une boîte (nom + type) <strong>avant</strong> de s&#x27;en servir.</li><li>Variables : <code>nom: type</code>. Constantes : <code>NOM ← valeur</code> (le type est deviné).</li><li><code>a, b, c: entier</code> déclare trois boîtes d&#x27;un coup.</li><li>Les déclarations se placent avant <code>debut</code>, sans deux-points après <code>variables</code> ou <code>constantes</code>.</li><li>Une boîte déclarée doit être <strong>utilisée</strong>, et elle n&#x27;accepte que son <strong>type</strong>.</li></ul><h2 id="exercices-corriges">Exercices corrigés<a class="ancre" href="#exercices-corriges">#</a></h2><div class="exo"><div class="titre"><span class="num">1</span>La fiche de l&#x27;élève</div><p>Déclare une variable pour chacune de ces informations, puis affiche-les : le prénom de l&#x27;élève (texte), sa classe (un nombre entier), sa note (avec virgule). Donne-leur des valeurs.</p><details class="correction"><summary>👀 Voir la correction</summary><div class="bloc" data-fichier="03_declaration_13.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> fiche_classe
+<span class="kw">variables</span>
+	prenom: <span class="type">chaine</span>
+	classe: <span class="type">entier</span>
+	note: <span class="type">reel</span>
+<span class="kw">debut</span>
+	prenom <span class="op">←</span> <span class="str">&quot;Moussa&quot;</span>
+	classe <span class="op">←</span> <span class="num">6</span>
+	note <span class="op">←</span> <span class="num">14.5</span>
+	<span class="fn">ecrire</span>(prenom, classe, note)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>Moussa 6 14.5 </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">2</span>Le cercle</div><p>Un cercle a un rayon de 5. Déclare une <strong>constante</strong> PI valant 3.14 et une variable pour le rayon, puis affiche la surface du cercle (PI × rayon × rayon).</p><details class="correction"><summary>👀 Voir la correction</summary><div class="bloc" data-fichier="03_declaration_14.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> surface_cercle
+<span class="kw">constantes</span>
+	PI <span class="op">←</span> <span class="num">3.14</span>
+<span class="kw">variables</span>
+	rayon: <span class="type">entier</span>
+<span class="kw">debut</span>
+	rayon <span class="op">←</span> <span class="num">5</span>
+	<span class="fn">ecrire</span>(<span class="str">&quot;Surface :&quot;</span>, PI <span class="op">*</span> rayon <span class="op">*</span> rayon)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>Surface : 78.5 </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">3</span>Trouve la faute n°1</div><p>EVA refuse ce programme. Lis le message et corrige-le.</p><div class="bloc" data-fichier="03_declaration_15.algo"><div class="barre"><span>Le programme qui ne marche pas</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> total
+<span class="kw">variables</span>
+	a, b: <span class="type">entier</span>
+<span class="kw">debut</span>
+	a <span class="op">←</span> <span class="num">4</span>
+	<span class="fn">ecrire</span>(a)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 3 // At line 3
+GUIDE : Analyseur_semantique → La variable  &#x27;b&#x27; est déclaré mais jamais utilisé 🚫</pre></div></div><details class="correction"><summary>👀 Voir la correction</summary><p>La variable <code>b</code> est déclarée mais jamais utilisée. Deux solutions : la supprimer, ou l&#x27;utiliser. Par exemple :</p><div class="bloc" data-fichier="03_declaration_16.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> total
+<span class="kw">variables</span>
+	a, b: <span class="type">entier</span>
+<span class="kw">debut</span>
+	a <span class="op">←</span> <span class="num">4</span>
+	b <span class="op">←</span> <span class="num">6</span>
+	<span class="fn">ecrire</span>(a <span class="op">+</span> b)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>10 </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">4</span>Trouve la faute n°2</div><p>Ce programme ne marche pas non plus. Que faut-il changer ?</p><div class="bloc" data-fichier="03_declaration_17.algo"><div class="barre"><span>Le programme qui ne marche pas</span><span class="sp"></span><button class="copier" type="button">Copier</button></div><pre class="code"><span class="kw">algorithme</span> prix
+<span class="kw">variables</span>
+	montant: <span class="type">entier</span>
+<span class="kw">debut</span>
+	montant <span class="op">←</span> <span class="num">12.5</span>
+	<span class="fn">ecrire</span>(montant)
+<span class="kw">fin</span></pre><div class="sortie err"><div class="tete">🚫 Ce que EVA répond (vrai message)</div><pre>Erreur grave 💥
+À la ligne 5 // At line 5
+GUIDE : Analyseur_semantique → Type incompatible : impossible d&#x27;affecter un &#x27;reel&#x27; à une variable de type &#x27;entier&#x27;.</pre></div></div><details class="correction"><summary>👀 Voir la correction</summary><p>Le montant a une virgule (<code>12.5</code>), mais la boîte est de type <code>entier</code>. On change le type en <code>reel</code> :</p><div class="bloc" data-fichier="03_declaration_18.algo"><div class="barre"><span>Correction</span><span class="sp"></span><button class="copier" type="button">Copier</button><button class="run" type="button" title="Ouvre le programme dans JeAlgo">▶ Exécuter</button></div><pre class="code"><span class="kw">algorithme</span> prix
+<span class="kw">variables</span>
+	montant: <span class="type">reel</span>
+<span class="kw">debut</span>
+	montant <span class="op">←</span> <span class="num">12.5</span>
+	<span class="fn">ecrire</span>(montant)
+<span class="kw">fin</span></pre><div class="sortie"><div class="tete">✅ Résultat</div><pre>12.5 </pre></div></div></details></div><div class="exo"><div class="titre"><span class="num">5</span>Quelle déclaration ?</div><p>Pour chacune de ces informations, écris la ligne de déclaration : (a) le nombre de frères et sœurs, (b) le nom du quartier, (c) « l&#x27;élève est-il présent ? ».</p><details class="correction"><summary>👀 Voir la correction</summary><ul><li>(a) <code>freres_soeurs: entier</code></li><li>(b) <code>quartier: chaine</code></li><li>(c) <code>present: booleen</code></li></ul></details></div><h2 id="a-toi-de-jouer">À toi de jouer<a class="ancre" href="#a-toi-de-jouer">#</a></h2><div class="exo libre"><div class="titre"><span class="num">1</span>La boutique</div><p>Écris un algorithme avec une constante <code>PRIX_RIZ</code> (mets 600) et une variable <code>kilos</code>. Donne 3 kilos à la variable et affiche le prix à payer.</p></div><div class="exo libre"><div class="titre"><span class="num">2</span>Mon identité</div><p>Déclare trois variables (ton prénom, ton âge, ta taille en mètres avec virgule), donne-leur des valeurs, et affiche-les.</p></div><div class="exo libre"><div class="titre"><span class="num">3</span>Le chasseur de fautes</div><p>Ce programme a <strong>deux</strong> fautes. Lesquelles ? <code>algorithme test</code> / <code>variables:</code> / <code>n: entier</code> / <code>debut</code> / <code>n ← 5,5</code> / <code>fin</code> (tu peux l&#x27;écrire dans JeAlgo pour voir les messages).</p></div><div class="pn"><a class="prec" href="02_variable_constante.html"><small>← Précédent</small>Variable et constante</a><span class="suiv"><small>Suivant →</small>L&#x27;affectation (bientôt)</span></div><div class="pied"><span>Dernière mise à jour : 2 janvier 2027 · EVA v0.0.0-PreAlpha</span><button class="lien-signaler" type="button">✏️ Signaler une erreur sur cette page</button></div></article><aside id="toc"><b>Sur cette page</b><a href="#le-cas-qui-coince">Le cas qui coince</a><a href="#la-solution-miracle">La solution miracle</a><a href="#ou-placer-les-declarations">Où placer les déclarations</a><a href="#les-variables-nom-type">Les variables : nom: type</a><a href="#les-constantes-nom-valeur">Les constantes : NOM ← valeur</a><a href="#comment-bien-nommer-une-boite">Comment bien nommer une boîte</a><a href="#les-erreurs-classiques">Les erreurs classiques</a><a href="#a-retenir">À retenir</a><a href="#exercices-corriges">Exercices corrigés</a><a href="#a-toi-de-jouer">À toi de jouer</a></aside></div>
+<div id="signal"><div class="boite"><h3>✏️ Signaler une erreur<br><small>Report a mistake</small></h3><p>Page : <b>Déclarer variables et constantes</b></p><textarea id="signal-texte" placeholder="Ex. : l'exemple 2 ne donne pas le résultat annoncé…"></textarea><div class="btns"><button id="signal-envoyer" type="button">📨 Envoyer</button><button id="signal-copier" type="button">📋 Copier le rapport</button><button id="signal-annuler" type="button">Annuler</button></div><small>Aucun compte nécessaire. Sans connexion, le signalement est gardé et envoyé plus tard (même système que JeAlgo).</small></div></div>
+<div id="recherche"><div class="boite"><input id="champ" placeholder="Rechercher dans la documentation…" autocomplete="off"><div id="resultats"></div></div></div>
+</body></html>

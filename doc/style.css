@@ -119,3 +119,24 @@ details.correction>summary{cursor:pointer;color:var(--accent);font-weight:700}
   #page{margin-left:0;padding:80px 14px 50px}#btn-search{min-width:0}#btn-search span,#btn-search kbd{display:none}
   #haut .ver{display:none}h1{font-size:1.7rem}
 }
+
+.lien-signaler{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0}
+.lien-signaler:hover{text-decoration:underline}
+#signal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:110;padding:14px}
+#signal.ouvert{display:flex}
+#signal .boite{width:min(520px,100%);background:var(--bg);border:1px solid var(--bord);border-radius:14px;padding:6px 20px 18px}
+#signal h3{margin:14px 0 6px;color:var(--titre)}#signal h3 small{color:var(--txt-2);font-weight:400}
+#signal textarea{width:100%;min-height:120px;background:var(--bg-2);color:var(--txt);border:1px solid var(--bord);border-radius:8px;padding:10px;font:inherit;resize:vertical}
+#signal .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#signal .btns button{border:1px solid var(--bord);background:var(--bg-3);color:var(--txt);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+#signal .btns button:first-child{background:var(--accent);border-color:var(--accent);color:#1a1205;font-weight:700}
+#signal small{color:var(--txt-2)}
+
+.boites-zone{margin:18px 0}.boites-t{font-weight:700;color:var(--titre);margin-bottom:8px}
+.boites{display:flex;flex-wrap:wrap;gap:16px}
+.bv{width:150px;text-align:center}
+.bv .etiq{background:var(--accent);color:#1a1205;font-weight:800;border-radius:8px 8px 0 0;padding:4px 8px;font-size:14px}
+.bv .corps{border:3px solid var(--accent);border-top:0;background:var(--bg-3);padding:18px 8px;font-size:1.5rem;font-weight:800;color:var(--titre);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+.bv .typ{font-size:12px;color:var(--txt-2);margin-top:4px}
+.bv.const .etiq{background:#c9a227}.bv.const .corps{border:3px dashed #c9a227;border-top:0}
+ol{padding-left:1.4em}

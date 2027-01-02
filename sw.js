@@ -10,7 +10,15 @@ const CORE = [
   'icon-192.png', 'icon-512.png',
   'style.css', 'app.js', 'installer.js', 'theme.js', 'theme-sombre.css',
   'modules/algo.js', 'modules/texte.js',
-  'modules/evana.js', 'evana/evana.json', 'generateur/liste_sw.txt'
+  'modules/evana.js', 'evana/evana.json',
+  'doc/01_algorithme.html',
+  'doc/02_variable_constante.html',
+  'doc/03_declaration.html',
+  'doc/11_si_simple.html',
+  'doc/doc.js',
+  'doc/index.html',
+  'doc/recherche.js',
+  'doc/style.css',
 ];
 
 // Fichiers Pyodide : très lourds, jamais modifiés → cache d'abord
